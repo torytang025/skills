@@ -51,7 +51,7 @@ skills/
 │       ├── assets/           # Optional: static templates/resources
 │       └── examples/         # Optional: sample inputs (used in CI smoke tests)
 ├── template/
-│   └── SKILL.md              # Starter template for creating new skills
+│   └── SKILL.md.tmpl         # Starter template for new skills (.tmpl avoids CLI auto-discovery)
 ├── scripts/
 │   ├── validate_skills.py    # Structure, frontmatter, security, and smoke-test validator
 │   └── link-local.sh         # Symlink all skills into ~/.agents/skills/

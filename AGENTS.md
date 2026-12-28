@@ -34,7 +34,7 @@ skills/
 
 ## Checklist When Adding or Updating a Skill
 
-1. Scaffold from `template/SKILL.md` into `skills/<skill-name>/SKILL.md`.
+1. Scaffold from `template/SKILL.md.tmpl` into `skills/<skill-name>/SKILL.md`.
 2. Update the **Available Skills** table in `README.md`.
 3. Register the new skill path in `.claude-plugin/marketplace.json`.
 4. Add example fixtures in `examples/` if the skill includes scripts, so CI can run a smoke test.
