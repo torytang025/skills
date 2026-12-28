@@ -1,0 +1,21 @@
+{
+  "name": "tory-skills",
+  "owner": {
+    "name": "torytang025"
+  },
+  "metadata": {
+    "description": "Reusable AI Agent Skills for daily engineering workflows.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "tory-skills",
+      "description": "Collection of engineering workflow skills including Pixel PR Reels.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/pixel-pr-reels"
+      ]
+    }
+  ]
+}

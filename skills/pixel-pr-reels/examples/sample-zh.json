@@ -1,0 +1,287 @@
+{
+  "lang": "zh-CN",
+  "meta": {
+    "title": "PR #216 · 弱网支付自动重试、风控配置与结算改造",
+    "subtitle": "demo-org/commerce-mono #216"
+  },
+  "mrContext": {
+    "platform": "github",
+    "url": "https://github.com/demo-org/commerce-mono/pull/216",
+    "repo": "demo-org/commerce-mono",
+    "number": 216,
+    "baseCommit": "a1b2c3d4e5f60001",
+    "headCommit": "f6e5d4c3b2a10002"
+  },
+  "overview": {
+    "summary": "本次改动新增了弱网支付超时自动重试，并支持运营后台调整风控超时时间；同时改写了结算页和商品详情弹窗的交互逻辑。",
+    "scope": ["支付服务 (charge-service)", "风控配置中心 (config-store)", "结算页 (CheckoutForm)", "商品详情弹窗 (DetailModal)"],
+    "sideEffects": [
+      "同步把公共请求层的默认超时时间从 30 秒调短到了 15 秒，会影响其他复用该客户端的结算接口。"
+    ]
+  },
+  "reels": [
+    {
+      "id": "feat-weak-net-retry",
+      "kind": "feature",
+      "template": "flow",
+      "duration": 7.2,
+      "level": "✨ 新特性 · 弱网自动重试",
+      "tags": "#弱网重试 #支付成功率",
+      "title": "支付请求遇弱网超时后，客户端会自动重试一次而不是直接报错",
+      "userImpact": "用户在电梯、地铁等弱网环境下点付款时，偶发超时会自动补发一次请求，减少手动重新支付的中断感。",
+      "desc": "支付客户端在超时错误时自动触发最多 1 次重试，降低弱网支付失败率。",
+      "detailHeadline": "在支付请求层新增超时重试包装器",
+      "detailBody": "当请求返回网络超时错误时，等待 800ms 后自动重发同一笔支付请求，最多重试 1 次。",
+      "fixEffort": "新增 28 行 · pay-client.ts:19",
+      "fixDiff": "  export async function payOrder(orderId: string, amount: number) {\n-   return http.post('/pay', { orderId, amount });\n+   return withRetry(() => http.post('/pay', { orderId, amount }), {\n+     maxRetries: 1,\n+     retryOnTimeout: true\n+   });\n  }",
+      "location": {
+        "path": "apps/web/src/pay-client.ts",
+        "startLine": 19,
+        "endLine": 25,
+        "side": "new"
+      },
+      "commentBody": "确认一下弱网自动重试策略：目前超时后等待 800ms 重试 1 次，是否需要限定只对支付接口开启，并在重试前给用户展示「网络较慢，正在重试」提示？",
+      "aiPrompt": "调整 apps/web/src/pay-client.ts L19 的自动重试交互：重试时展示加载提示并确认重试次数配置。",
+      "scene": {
+        "nodes": [
+          { "icon": "user", "label": "用户手机", "beforeBadge": "直接失败", "afterBadge": "自动补发成功" },
+          { "icon": "server", "label": "支付服务", "beforeBadge": "超时断开", "afterBadge": "二次接收成功" },
+          { "icon": "db", "label": "订单状态", "act1Value": "待支付", "beforeValue": "支付超时", "afterValue": "已支付 ✓" }
+        ],
+        "steps": {
+          "before": [
+            { "act": 1, "from": 0, "to": 1, "label": "发起付款 ¥100", "kind": "normal" },
+            { "act": 2, "from": 1, "to": 0, "label": "弱网超时返回失败", "kind": "normal" },
+            { "act": 3, "from": 0, "to": 2, "label": "停在待支付页", "kind": "normal" }
+          ],
+          "after": [
+            { "act": 1, "from": 0, "to": 1, "label": "发起付款 ¥100", "kind": "normal" },
+            { "act": 2, "from": 0, "to": 1, "label": "超时后自动重试", "kind": "safe" },
+            { "act": 3, "from": 1, "to": 2, "label": "订单确认已支付", "kind": "safe" }
+          ]
+        },
+        "beforeOutcome": "弱网超时后直接报错，需要用户手动重付",
+        "afterOutcome": "弱网超时自动补发一次，顺利完成支付",
+        "captions": {
+          "before": [
+            "改动前：用户在弱网下点击付款，请求发往支付服务。",
+            "改动前：遇到网络抖动超时，页面直接提示支付失败。",
+            "改动前：用户只能重新点一次付款按钮。"
+          ],
+          "after": [
+            "改动后：用户在弱网下点击付款，首次请求超时。",
+            "改动后：客户端自动等待片刻后补发一次请求。",
+            "改动后：请求成功到达，订单直接完成支付。"
+          ]
+        }
+      }
+    },
+    {
+      "id": "change-default-timeout",
+      "kind": "change",
+      "template": "data-diff",
+      "duration": 7.2,
+      "level": "⇄ 行为变更 · 默认超时缩短",
+      "tags": "#默认配置变更 #影响面",
+      "title": "风控与结算公共请求默认超时从 30 秒缩短为 15 秒",
+      "userImpact": "接口慢响应时不再干等 30 秒，15 秒就会超时结束；但如果下游有耗时超过 15 秒的对账或风控接口，会更早触发超时。",
+      "desc": "将公共配置里的默认接口超时从 30s 调整为 15s，配合前端更快进入重试。",
+      "detailHeadline": "调整默认超时配置常量",
+      "detailBody": "在 DEFAULT_CFG 中把 timeoutMs 从 30000 改为 15000，所有未单独传超时参数的接口都会生效。",
+      "fixEffort": "默认参数变更 · config-store.ts:12",
+      "fixDiff": "  export const DEFAULT_CFG: RiskConfig = {\n-   timeoutMs: 30_000,\n+   timeoutMs: 15_000,\n    riskGuardEnabled: true,\n    whitelist: []\n  };",
+      "location": {
+        "path": "services/config/config-store.ts",
+        "startLine": 12,
+        "endLine": 17,
+        "side": "new"
+      },
+      "commentBody": "注意到 `DEFAULT_CFG.timeoutMs` 从 30s 改成了 15s，这会影响所有复用默认配置的接口。请确认慢查询/对账接口是否需要单独保留 30s 超时。",
+      "aiPrompt": "检查 services/config/config-store.ts L12 的默认 timeoutMs 变更，确认是否只对支付接口缩短为 15s 而保留全局默认 30s。",
+      "scene": {
+        "title": "公共接口默认超时配置",
+        "badge": "改动前",
+        "beforeBadge": "原默认配置",
+        "afterBadge": "新默认配置",
+        "rows": [
+          { "key": "默认接口超时", "before": "30 秒", "after": "15 秒 ✓", "status": "changed" },
+          { "key": "弱网自动重试", "before": "关闭", "after": "开启 (1 次) ✓", "status": "changed" },
+          { "key": "风控拦截开关", "before": "开启", "after": "开启", "status": "same" }
+        ],
+        "beforeOutcome": "慢接口最长等待 30 秒且不自动重试",
+        "afterOutcome": "15 秒快速超时并进入自动重试",
+        "captions": {
+          "before": [
+            "改动前：所有接口默认等待 30 秒才判定超时。",
+            "改动前：超时后不会自动重试，直接返回错误。",
+            "改动前：风控开关保持默认开启。"
+          ],
+          "after": [
+            "改动后：默认超时缩短为 15 秒。",
+            "改动后：配合开启 1 次弱网自动重试，加快失败恢复。",
+            "改动后：需要确认慢接口不受 15 秒上限影响。"
+          ]
+        }
+      }
+    },
+    {
+      "id": "dup-charge-retry",
+      "kind": "bug",
+      "relatedTo": "feat-weak-net-retry",
+      "authorIntent": "新增客户端弱网重试时，作者沿用了原有每次生成随机流水号的扣款接口，以为单次调用只会进一次。",
+      "template": "flow",
+      "duration": 7.2,
+      "severity": "critical",
+      "level": "严重 · 重复扣款",
+      "verified": true,
+      "tags": "#重复扣款 #缺少幂等",
+      "title": "弱网超时重试时，同一笔订单会被重复扣款两次",
+      "userImpact": "配合上面新增的自动重试功能，客户端超时补发后服务端没有用订单号做幂等拦截，账户会被扣走两倍金额。",
+      "desc": "扣款接口直接生成新流水号而不是按订单号防重，超时重试会执行两次扣款。",
+      "fixHeadline": "按订单号加幂等校验，重复请求直接返回已有结果",
+      "fixBody": "扣款前以 orderId 作为幂等键写入唯一索引或分布式锁，若该订单已扣款或处理中，直接返回原支付单状态。",
+      "fixEffort": "补齐幂等校验 · charge-service.ts:48",
+      "fixDiff": "  export async function chargeOrder(orderId: string, amount: number) {\n+   const existing = await paymentRepo.findByOrderId(orderId);\n+   if (existing) return existing;\n-   const txId = crypto.randomUUID();\n+   const txId = `order_${orderId}`;\n    return await ledger.debit(txId, amount);\n  }",
+      "location": {
+        "path": "services/payment/charge-service.ts",
+        "startLine": 48,
+        "endLine": 56,
+        "side": "new"
+      },
+      "commentBody": "`chargeOrder` 每次调用都生成随机 `txId` 写入账本，客户端弱网超时重试时会触发两次扣款。建议以 `orderId` 为幂等键先查已有记录并加唯一约束。",
+      "aiPrompt": "修复 services/payment/charge-service.ts L48：使用 orderId 作为幂等键并查重，防止超时重试导致重复扣款。",
+      "scene": {
+        "nodes": [
+          { "icon": "user", "label": "用户手机", "bugBadge": "被扣 ×2", "fixBadge": "只扣 ×1" },
+          { "icon": "server", "label": "支付服务", "bugState": "error", "bugBadge": "没拦重发", "fixBadge": "幂等拦截" },
+          { "icon": "db", "label": "用户余额", "act1Value": "¥ 500", "bugValue": "¥ 300 (-200)", "fixValue": "¥ 400 (-100)" }
+        ],
+        "steps": {
+          "bug": [
+            { "act": 1, "from": 0, "to": 1, "label": "付款 ¥100", "kind": "normal" },
+            { "act": 2, "from": 0, "to": 1, "label": "弱网超时重发", "kind": "danger" },
+            { "act": 2, "from": 1, "to": 2, "label": "连续扣款两次", "kind": "danger" },
+            { "act": 3, "from": 2, "to": 0, "label": "账单扣掉 ¥200", "kind": "danger" }
+          ],
+          "fix": [
+            { "act": 1, "from": 0, "to": 1, "label": "付款 ¥100", "kind": "normal" },
+            { "act": 2, "from": 0, "to": 1, "label": "超时重发", "kind": "blocked", "blockLabel": "重复请求已拦截" },
+            { "act": 3, "from": 1, "to": 2, "label": "只扣一次 ¥100", "kind": "safe" }
+          ]
+        },
+        "bugOutcome": "网络重试导致同一笔订单被扣款两次",
+        "fixOutcome": "幂等校验拦住重试请求，账户只扣一次",
+        "captions": {
+          "bug": [
+            "用户提交一笔 100 元订单，请求发往支付服务。",
+            "弱网超时触发自动重发，服务端没查重，连续扣了两次余额。",
+            "用户只下了一单，账户却少了 200 元。"
+          ],
+          "fix": [
+            "修复后：第二次重发请求被按订单号直接拦住。",
+            "修复后：返回原支付结果，余额只扣一次 100 元。"
+          ]
+        }
+      }
+    },
+    {
+      "id": "config-merge-wipe",
+      "kind": "bug",
+      "relatedTo": "change-default-timeout",
+      "authorIntent": "为了确保缺少字段时能补齐默认配置，更新时直接把 DEFAULT_CFG 和传入参数合并后整块写入。",
+      "template": "data-diff",
+      "duration": 7.2,
+      "severity": "critical",
+      "level": "严重 · 配置被清空",
+      "verified": false,
+      "tags": "#配置丢失 #风控失效",
+      "title": "只改一条超时配置，却把线上风控开关和白名单全冲掉了",
+      "userImpact": "运营人员只在后台调了一下接口超时时间，保存时整块配置被覆盖写入，导致原有风控拦截开关变成关闭、商户白名单全部清空。",
+      "desc": "更新接口用浅覆盖替换整棵配置对象，未传入的子项全部被抹掉。",
+      "fixHeadline": "改为按字段深合并，保留未修改的已有配置",
+      "fixBody": "保存配置前先读取当前线上配置并按字段合并，或改用显式 PATCH 更新，避免未传字段被覆盖成默认值。",
+      "fixEffort": "改为增量合并 · config-store.ts:74",
+      "fixDiff": "  export async function updateRiskConfig(patch: Partial<RiskConfig>) {\n-   await store.set('risk_cfg', { ...DEFAULT_CFG, ...patch });\n+   const current = await store.get('risk_cfg');\n+   await store.set('risk_cfg', { ...current, ...patch });\n  }",
+      "location": {
+        "path": "services/config/config-store.ts",
+        "startLine": 74,
+        "endLine": 79,
+        "side": "new"
+      },
+      "commentBody": "`updateRiskConfig` 用 `DEFAULT_CFG` 和 `patch` 直接覆盖存储，调用方只传 `timeoutMs` 时会把线上已开启的 `riskGuardEnabled` 和 `whitelist` 重置掉。建议先读出 `current` 再做增量合并。",
+      "aiPrompt": "修复 services/config/config-store.ts L74：更新配置前先读取当前配置再合并 patch，避免覆盖丢失未传字段。",
+      "scene": {
+        "title": "线上风控配置保存结果",
+        "badge": "修改前",
+        "bugBadge": "字段被冲掉",
+        "fixBadge": "保留完整",
+        "rows": [
+          { "key": "接口超时时间", "before": "30 秒", "bug": "15 秒", "fix": "15 秒 ✓", "status": "same" },
+          { "key": "风控拦截开关", "before": "开启", "bug": "关闭 (被重置)", "fix": "开启 ✓", "status": "danger" },
+          { "key": "白名单商户数", "before": "12 家", "bug": "0 家 (被清空)", "fix": "12 家 ✓", "status": "danger" }
+        ],
+        "bugOutcome": "改一项超时配置，把风控开关和白名单清空",
+        "fixOutcome": "只更新超时时间，已有开关和白名单不变",
+        "captions": {
+          "bug": [
+            "线上风控开关已开启、白名单里有 12 家商户，运营准备把超时改成 15 秒。",
+            "点击保存后，未传入的风控开关和白名单直接被默认值冲掉。",
+            "线上风控拦截失效，白名单商户全部受影响。"
+          ],
+          "fix": [
+            "修复后：先读取当前配置，再只覆盖修改过的字段。",
+            "修复后：超时时间更新为 15 秒，原有开关和白名单都完整保留。"
+          ]
+        }
+      }
+    },
+    {
+      "id": "zero-qty-silent",
+      "kind": "bug",
+      "template": "screen",
+      "duration": 7.2,
+      "severity": "warning",
+      "level": "中风险 · 点按钮没反应",
+      "verified": true,
+      "tags": "#按钮无反应 #边界校验",
+      "title": "数量输入 0 后点「确认下单」，页面没有任何反应",
+      "userImpact": "输入框没有红字报错，确认按钮也可以点，但点击后既不提交也不提示原因，用户不知道哪里填错了。",
+      "desc": "输入框没有错误提示，确认按钮点击后被直接拦截。",
+      "fixHeadline": "提交校验要求数量大于 0，并显示红字提示",
+      "fixBody": "把提交前的 !qty 判断改为 !qty || !(Number(qty) > 0)，输入 0 时在输入框下方标红提示。",
+      "fixEffort": "改动 1 行 · CheckoutForm.tsx:84",
+      "fixDiff": "  const handleSubmit = () => {\n-   if (!qty) {\n+   if (!qty || !(Number(qty) > 0)) {\n      setError('Invalid quantity');\n      return;\n    }\n    submitOrder(qty);\n  };",
+      "location": {
+        "path": "apps/web/src/CheckoutForm.tsx",
+        "startLine": 84,
+        "endLine": 88,
+        "side": "new"
+      },
+      "commentBody": "数量输入 `0` 时，提交前只判断了 `!qty`（`\"0\"` 为真值），导致放行后又在请求层直接 return，用户点确认没有任何反馈。建议改为 `!qty || !(Number(qty) > 0)` 并展示错误提示。",
+      "aiPrompt": "在 apps/web/src/CheckoutForm.tsx L84 将提交校验条件从 !qty 改为 !qty || !(Number(qty) > 0)，输入 0 时展示行内错误提示。",
+      "scene": {
+        "windowTitle": "结算表单",
+        "badge": "下单页",
+        "bugEffect": "dead-click",
+        "items": [
+          { "type": "input", "label": "购买数量", "value": "0", "silentNote": "没有任何错误提示", "fixError": "请输入大于 0 的数量" }
+        ],
+        "metaText": "库存: 99",
+        "button": { "label": "确认下单", "deadLabel": "无反应" },
+        "bugOutcome": "连点确认没反应，不知道哪里填错",
+        "fixOutcome": "立刻提示「请输入大于 0 的数量」",
+        "captions": {
+          "bug": [
+            "用户打开结算页，准备修改购买数量。",
+            "手误输入了 0，下方没有任何报错，连点确认按钮页面纹丝不动。",
+            "连续点击 3 次都没反馈，用户停在当前页面。"
+          ],
+          "fix": [
+            "修复后：用户点击确认下单。",
+            "修复后：输入框下方立刻标红提示需要输入大于 0 的数量。"
+          ]
+        }
+      }
+    }
+  ]
+}

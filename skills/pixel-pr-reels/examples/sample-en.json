@@ -1,0 +1,187 @@
+{
+  "lang": "en",
+  "meta": {
+    "title": "PR #88 · Order Export, Auth & Pagination Update",
+    "subtitle": "acme/order-service #88"
+  },
+  "mrContext": {
+    "platform": "github",
+    "url": "https://github.com/acme/order-service/pull/88",
+    "repo": "acme/order-service",
+    "number": 88,
+    "baseCommit": "1111222233334444",
+    "headCommit": "5555666677778888"
+  },
+  "overview": {
+    "summary": "Adds self-service CSV export for customer orders and refactors the order detail & listing endpoints.",
+    "scope": ["Order Export API", "Order Detail Controller", "Order Listing Repo"],
+    "sideEffects": [
+      "Changed default order list page size from 10 to 20 items across all API callers."
+    ]
+  },
+  "reels": [
+    {
+      "id": "feat-order-csv-export",
+      "kind": "feature",
+      "template": "flow",
+      "duration": 7.2,
+      "level": "✨ FEATURE · CSV Export",
+      "tags": "#OrderExport #SelfService",
+      "title": "Customers can now export their order history to CSV with one click",
+      "userImpact": "Users no longer need to contact support for quarterly receipts—clicking Export streams a ready-to-open CSV directly from the order service.",
+      "desc": "Adds GET /orders/export returning a streamed CSV of the signed-in user's orders.",
+      "detailHeadline": "Streamed CSV export endpoint scoped to current user",
+      "detailBody": "Queries orders for req.user.id in batches and streams UTF-8 CSV rows with Content-Disposition attachment headers.",
+      "fixEffort": "New endpoint · orders.export.ts:14",
+      "fixDiff": "  router.get('/orders/export', requireAuth, async (req, res) => {\n+   res.setHeader('Content-Type', 'text/csv; charset=utf-8');\n+   res.setHeader('Content-Disposition', 'attachment; filename=\"orders.csv\"');\n+   await streamUserOrdersCsv(req.user.id, res);\n  });",
+      "location": {
+        "path": "src/routes/orders.export.ts",
+        "startLine": 14,
+        "endLine": 20,
+        "side": "new"
+      },
+      "commentBody": "Quick check on `/orders/export`: should we cap the export window (e.g., last 12 months) or add rate limiting so large accounts cannot tie up DB connections?",
+      "aiPrompt": "In src/routes/orders.export.ts L14, add a date range cap or rate limit to the CSV export endpoint.",
+      "scene": {
+        "nodes": [
+          { "icon": "user", "label": "Customer", "beforeBadge": "No Export", "afterBadge": "Downloads CSV" },
+          { "icon": "server", "label": "Order API", "afterBadge": "Streams CSV" },
+          { "icon": "db", "label": "Orders DB", "act1Value": "User Orders", "afterValue": "Batch Read ✓" }
+        ],
+        "steps": {
+          "before": [
+            { "act": 1, "from": 0, "to": 1, "label": "View order list", "kind": "normal" },
+            { "act": 2, "from": 1, "to": 0, "label": "No download option", "kind": "normal" }
+          ],
+          "after": [
+            { "act": 1, "from": 0, "to": 1, "label": "Click Export CSV", "kind": "normal" },
+            { "act": 2, "from": 1, "to": 2, "label": "Fetch user orders", "kind": "safe" },
+            { "act": 3, "from": 1, "to": 0, "label": "Download orders.csv", "kind": "safe" }
+          ]
+        },
+        "beforeOutcome": "No self-service export; users copy manually",
+        "afterOutcome": "One click downloads a full orders.csv file",
+        "captions": {
+          "before": [
+            "Before: Customers can only browse orders one page at a time.",
+            "Before: There is no button to export order history.",
+            "Before: Users had to request spreadsheets from support."
+          ],
+          "after": [
+            "After: Customer clicks Export CSV on the order history page.",
+            "After: Order API fetches only that customer's orders in batches.",
+            "After: Browser immediately downloads orders.csv."
+          ]
+        }
+      }
+    },
+    {
+      "id": "idor-order-leak",
+      "kind": "bug",
+      "relatedTo": "feat-order-csv-export",
+      "authorIntent": "The auth middleware already verifies login status, so the controller assumed req.params.id could be queried directly.",
+      "template": "flow",
+      "duration": 7.2,
+      "severity": "critical",
+      "level": "CRITICAL · Data Leak",
+      "verified": true,
+      "tags": "#AuthBypass #DataLeak",
+      "title": "Any logged-in user can view another customer's order by changing the order ID",
+      "userImpact": "The order detail endpoint looks up orders by ID without checking ownership, exposing another customer's address and payment summary.",
+      "desc": "GET /orders/:id checks login status but skips verifying order.userId === currentUser.id.",
+      "fixHeadline": "Verify order ownership before returning order details",
+      "fixBody": "Filter the query by both orderId and req.user.id (or return 403/404 when owner does not match).",
+      "fixEffort": "Ownership check · orders.controller.ts:29",
+      "fixDiff": "  export async function getOrder(req, res) {\n-   const order = await db.orders.findUnique({ where: { id: req.params.id } });\n+   const order = await db.orders.findFirst({ where: { id: req.params.id, userId: req.user.id } });\n    if (!order) return res.status(404).end();\n    return res.json(order);\n  }",
+      "location": {
+        "path": "src/controllers/orders.controller.ts",
+        "startLine": 29,
+        "endLine": 35,
+        "side": "new"
+      },
+      "commentBody": "`getOrder` queries by `req.params.id` alone without checking `userId: req.user.id`, allowing any authenticated user to read another customer's order. Please scope the query to `req.user.id`.",
+      "aiPrompt": "In src/controllers/orders.controller.ts L29, scope the order lookup to userId: req.user.id so users cannot read other customers' orders.",
+      "scene": {
+        "nodes": [
+          { "icon": "user", "label": "User A", "bugBadge": "Sees User B!", "fixBadge": "404 Denied" },
+          { "icon": "server", "label": "Order API", "bugState": "error", "bugBadge": "No Owner Check", "fixBadge": "Owner Guard" },
+          { "icon": "db", "label": "Orders DB", "act1Value": "Order #902 (User B)", "bugValue": "Returned to A!", "fixValue": "Protected" }
+        ],
+        "steps": {
+          "bug": [
+            { "act": 1, "from": 0, "to": 1, "label": "GET /orders/902", "kind": "normal" },
+            { "act": 2, "from": 1, "to": 2, "label": "Find #902 (any user)", "kind": "danger" },
+            { "act": 3, "from": 2, "to": 0, "label": "Leaks User B's address", "kind": "danger" }
+          ],
+          "fix": [
+            { "act": 1, "from": 0, "to": 1, "label": "GET /orders/902", "kind": "normal" },
+            { "act": 2, "from": 1, "to": 2, "label": "Owner mismatch", "kind": "blocked", "blockLabel": "Blocked (404)" },
+            { "act": 3, "from": 1, "to": 0, "label": "404 Not Found", "kind": "safe" }
+          ]
+        },
+        "bugOutcome": "User A reads User B's private order details",
+        "fixOutcome": "Ownership check blocks cross-account access",
+        "captions": {
+          "bug": [
+            "User A requests order #902, which actually belongs to User B.",
+            "The API fetches order #902 by ID without checking who owns it.",
+            "User B's shipping address and items are returned straight to User A."
+          ],
+          "fix": [
+            "After fix: API checks that order #902 belongs to User A.",
+            "After fix: Mismatched request is rejected with 404."
+          ]
+        }
+      }
+    },
+    {
+      "id": "offset-pagination-dup",
+      "kind": "bug",
+      "template": "data-diff",
+      "duration": 7.2,
+      "severity": "warning",
+      "level": "WARNING · Duplicate Rows",
+      "verified": false,
+      "tags": "#Pagination #DuplicateItems",
+      "title": "Loading page 2 repeats the last order from page 1 when a new order arrives",
+      "userImpact": "Users scrolling through live orders see duplicate entries or skipped orders whenever a new record is inserted.",
+      "desc": "Offset pagination shifts by 1 when a new row is inserted at the top.",
+      "fixHeadline": "Switch to cursor-based pagination anchored by createdAt + id",
+      "fixBody": "Pass the last item's cursor instead of a numeric page offset so new inserts do not shift subsequent pages.",
+      "fixEffort": "Cursor pagination · orders.repo.ts:62",
+      "fixDiff": "  export async function listOrders(cursor?: string, limit = 20) {\n-   return db.orders.findMany({ skip: page * limit, take: limit });\n+   return db.orders.findMany({ cursor: cursor ? { id: cursor } : undefined, skip: cursor ? 1 : 0, take: limit });\n  }",
+      "location": {
+        "path": "src/repos/orders.repo.ts",
+        "startLine": 62,
+        "endLine": 68,
+        "side": "new"
+      },
+      "commentBody": "Offset-based `skip: page * limit` causes duplicate items on page 2 whenever a new order is inserted while the user is browsing page 1. Consider cursor pagination.",
+      "aiPrompt": "In src/repos/orders.repo.ts L62, migrate listOrders from offset pagination to cursor pagination.",
+      "scene": {
+        "title": "Page 2 Order List Result",
+        "badge": "Expected Page 2",
+        "bugBadge": "Shifted + Duplicate",
+        "fixBadge": "Exact Next Page",
+        "rows": [
+          { "key": "Row 1", "before": "Order #102", "bug": "Order #103 (Duplicate!)", "fix": "Order #102 ✓", "status": "danger" },
+          { "key": "Row 2", "before": "Order #101", "bug": "Order #102", "fix": "Order #101 ✓", "status": "same" },
+          { "key": "Row 3", "before": "Order #100", "bug": "Order #101", "fix": "Order #100 ✓", "status": "same" }
+        ],
+        "bugOutcome": "Order #103 appears twice across Page 1 and Page 2",
+        "fixOutcome": "Cursor anchors cleanly to Order #102 with no duplicates",
+        "captions": {
+          "bug": [
+            "User finishes reading Page 1 ending at Order #103.",
+            "A new order arrives at the top; offset Page 2 shifts and repeats Order #103.",
+            "Users see duplicate orders while scrolling the feed."
+          ],
+          "fix": [
+            "After fix: Page 2 fetches rows strictly after cursor #103.",
+            "After fix: Starts cleanly at Order #102 with zero duplicates."
+          ]
+        }
+      }
+    }
+  ]
+}

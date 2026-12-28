@@ -1,0 +1,2741 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pixel PR Reels</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    /* Pixel Barista Studio Palette */
+    body.roast-dark {
+      --pb-bg: #1B1218;
+      --pb-bg-grid: #241820;
+      --pb-panel: #2B1D26;
+      --pb-stage: #20151C;
+      --pb-stage-grid: #2A1C25;
+      --pb-card: #362530;
+      --pb-ink: #F8E7C8;
+      --pb-muted: #CBB398;
+      --pb-outline: #120B10;
+      --pb-border: #5E4352;
+      --pb-teal: #2F8F8B;
+      --pb-teal-hi: #4DD0C8;
+      --pb-teal-dk: #216B6B;
+      --pb-gold: #F6C87A;
+      --pb-amber: #E8A252;
+      --pb-coral: #F06458;
+      --pb-coral-dk: #B53B34;
+      --pb-mint: #63D498;
+      --pb-mint-dk: #2B8A5B;
+      --pb-cream: #F8E7C8;
+      --diff-bg: #1E151B;
+      --diff-hunk-bg: #2B1F28;
+      --diff-border: #43303C;
+      --diff-gutter: #9C8594;
+      --diff-del-bg: rgba(240, 100, 88, 0.16);
+      --diff-del-gutter: rgba(240, 100, 88, 0.28);
+      --diff-del-hl: rgba(240, 100, 88, 0.46);
+      --diff-del-sign: #FF8E84;
+      --diff-add-bg: rgba(99, 212, 152, 0.14);
+      --diff-add-gutter: rgba(99, 212, 152, 0.26);
+      --diff-add-hl: rgba(99, 212, 152, 0.42);
+      --diff-add-sign: #7CE8AF;
+      --diff-empty-bg: rgba(255, 255, 255, 0.03);
+      --diff-code: #F8E7C8;
+    }
+    body.roast-latte {
+      --pb-bg: #EFE0C4;
+      --pb-bg-grid: #E6D3B1;
+      --pb-panel: #FAF0DC;
+      --pb-stage: #E6D4B5;
+      --pb-stage-grid: #DBC6A2;
+      --pb-card: #F3E5CA;
+      --pb-ink: #2A1B24;
+      --pb-muted: #6A4D43;
+      --pb-outline: #2A1B24;
+      --pb-border: #8C6854;
+      --pb-teal: #2F8F8B;
+      --pb-teal-hi: #216B6B;
+      --pb-teal-dk: #1A5555;
+      --pb-gold: #D98A2B;
+      --pb-amber: #C46F1D;
+      --pb-coral: #D9463E;
+      --pb-coral-dk: #9E2A24;
+      --pb-mint: #2B9360;
+      --pb-mint-dk: #1E6B45;
+      --pb-cream: #FAF0DC;
+      --diff-bg: #FFFFFF;
+      --diff-hunk-bg: #F6F8FA;
+      --diff-border: #D8DEE4;
+      --diff-gutter: #6E7781;
+      --diff-del-bg: #FFEBE9;
+      --diff-del-gutter: #FFD7D5;
+      --diff-del-hl: #FFABA8;
+      --diff-del-sign: #CF222E;
+      --diff-add-bg: #E6FFEC;
+      --diff-add-gutter: #CCFFD8;
+      --diff-add-hl: #9BE9A8;
+      --diff-add-sign: #1A7F37;
+      --diff-empty-bg: #F6F8FA;
+      --diff-code: #24292F;
+    }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      margin: 0;
+      padding: 0;
+      font-family: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", monospace;
+      background-color: var(--pb-bg);
+      color: var(--pb-ink);
+      background-image:
+        linear-gradient(to right, var(--pb-bg-grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--pb-bg-grid) 1px, transparent 1px);
+      background-size: 16px 16px;
+      image-rendering: pixelated;
+    }
+
+    #reels-feed {
+      flex: 1 1 0%;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+    }
+    @media (min-width: 1024px) and (min-height: 760px) {
+      #reels-feed { scroll-snap-type: y proximity; }
+      .reel-slide { scroll-snap-align: start; }
+    }
+    #reels-feed::-webkit-scrollbar { width: 10px; }
+    #reels-feed::-webkit-scrollbar-track { background: var(--pb-bg); border-left: 2px solid var(--pb-outline); }
+    #reels-feed::-webkit-scrollbar-thumb { background: var(--pb-teal); border: 2px solid var(--pb-outline); }
+
+    .reel-slide {
+      min-height: 100%;
+    }
+
+    .px-box {
+      background: var(--pb-panel);
+      border: 3px solid var(--pb-outline);
+      box-shadow:
+        inset 3px 3px 0 rgba(255, 245, 225, 0.10),
+        inset -3px -3px 0 rgba(0, 0, 0, 0.25),
+        5px 5px 0 var(--pb-outline);
+    }
+    .px-card {
+      background: var(--pb-card);
+      border: 3px solid var(--pb-outline);
+      box-shadow:
+        inset 2px 2px 0 rgba(255, 245, 225, 0.08),
+        3px 3px 0 var(--pb-outline);
+    }
+    .px-stage-bg {
+      background-color: var(--pb-stage);
+      background-image:
+        linear-gradient(to right, var(--pb-stage-grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--pb-stage-grid) 1px, transparent 1px);
+      background-size: 12px 12px;
+    }
+    .px-btn {
+      border: 3px solid var(--pb-outline);
+      box-shadow:
+        inset 3px 3px 0 rgba(255, 255, 255, 0.22),
+        inset -3px -3px 0 rgba(0, 0, 0, 0.28),
+        3px 3px 0 var(--pb-outline);
+      transition: transform 0.06s steps(2), box-shadow 0.06s steps(2);
+      cursor: pointer;
+    }
+    .px-btn:hover { filter: brightness(1.07); }
+    .px-btn:active {
+      transform: translate(3px, 3px);
+      box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.25), 0 0 0 var(--pb-outline);
+    }
+    .px-pill {
+      border: 2px solid var(--pb-outline);
+      box-shadow: 2px 2px 0 var(--pb-outline);
+    }
+    .rpg-dialogue {
+      background: #22161E;
+      color: #F8E7C8;
+      border: 3px solid #120B10;
+      box-shadow: inset 0 0 0 2px #F6C87A, 4px 4px 0 #120B10;
+    }
+    .impact-banner-bug {
+      background: #C9362E;
+      color: #FFFFFF;
+      border: 3px solid #120B10;
+      box-shadow: inset 0 0 0 2px #FFD580, 4px 4px 0 #120B10;
+    }
+    .impact-banner-fix {
+      background: #1F7A4D;
+      color: #FFFFFF;
+      border: 3px solid #120B10;
+      box-shadow: inset 0 0 0 2px #8CF2DF, 4px 4px 0 #120B10;
+    }
+    .impact-banner-feature {
+      background: #1B5E5B;
+      color: #FFFFFF;
+      border: 3px solid #120B10;
+      box-shadow: inset 0 0 0 2px #8CF2DF, 4px 4px 0 #120B10;
+    }
+    .impact-banner-before {
+      background: #4A3844;
+      color: #FAF0DC;
+      border: 3px solid #120B10;
+      box-shadow: inset 0 0 0 2px #F6C87A, 4px 4px 0 #120B10;
+    }
+    .px-stamp { animation: pxStamp 0.24s steps(4) forwards; }
+    @keyframes pxStamp {
+      0% { transform: scale(1.7) rotate(-14deg); opacity: 0; }
+      100% { transform: scale(1) rotate(-8deg); opacity: 1; }
+    }
+    .px-shake { animation: pxShake 0.24s steps(4); }
+    @keyframes pxShake {
+      0%, 100% { transform: translate(0, 0); }
+      25% { transform: translate(-5px, 1px); }
+      50% { transform: translate(5px, -1px); }
+      75% { transform: translate(-2px, 0); }
+    }
+    .px-slam { animation: pxSlam 0.16s steps(3); }
+    @keyframes pxSlam {
+      0% { transform: translateY(4px) scale(0.98); opacity: 1; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .receipt-box {
+      background: #FAF0DC;
+      color: #2A1B24;
+      border: 3px solid #120B10;
+      box-shadow: 6px 6px 0 #120B10;
+    }
+    .deck-card {
+      background: var(--pb-card);
+      border: 3px solid var(--pb-outline);
+      box-shadow: 3px 3px 0 var(--pb-outline);
+      transition: transform 0.08s steps(2), box-shadow 0.08s steps(2);
+      cursor: pointer;
+    }
+    .deck-card:hover {
+      transform: translate(-2px, -3px);
+      box-shadow: 5px 6px 0 var(--pb-outline);
+      filter: brightness(1.06);
+    }
+    .deck-card:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--pb-outline);
+    }
+    .verdict-stamp {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border: 3px solid currentColor;
+      box-shadow: 3px 3px 0 #120B10;
+      transform: rotate(-3deg);
+      cursor: pointer;
+    }
+
+    /* Colored Side-by-Side Diff */
+    .sbs-wrap {
+      background: var(--diff-bg);
+      color: var(--diff-code);
+      border: 2px solid var(--pb-outline);
+      overflow-x: auto;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .sbs-hunk {
+      background: var(--diff-hunk-bg);
+      color: var(--diff-gutter);
+      border-bottom: 1px solid var(--diff-border);
+      padding: 4px 10px;
+      font-size: 12px;
+    }
+    .sbs-table { width: 100%; min-width: 540px; border-collapse: collapse; table-layout: fixed; }
+    .sbs-table td { vertical-align: top; padding: 1px 6px; white-space: pre-wrap; word-break: break-word; }
+    .sbs-ln { width: 34px; text-align: right; color: var(--diff-gutter); user-select: none; padding-right: 6px !important; border-right: 1px solid var(--diff-border); }
+    .sbs-sign { width: 18px; text-align: center; user-select: none; padding: 1px 2px !important; font-weight: 700; }
+    .sbs-mid { border-left: 1px solid var(--diff-border); }
+    .sbs-del { background: var(--diff-del-bg); }
+    .sbs-del-ln { background: var(--diff-del-gutter); color: var(--diff-del-sign); }
+    .sbs-del-sign { background: var(--diff-del-bg); color: var(--diff-del-sign); }
+    .sbs-add { background: var(--diff-add-bg); }
+    .sbs-add-ln { background: var(--diff-add-gutter); color: var(--diff-add-sign); }
+    .sbs-add-sign { background: var(--diff-add-bg); color: var(--diff-add-sign); }
+    .sbs-empty { background: var(--diff-empty-bg); }
+    .sbs-hl-del { background: var(--diff-del-hl); border-radius: 2px; padding: 0 1px; }
+    .sbs-hl-add { background: var(--diff-add-hl); border-radius: 2px; padding: 0 1px; }
+    svg { shape-rendering: crispEdges; }
+  </style>
+</head>
+<body class="roast-dark select-none flex flex-col h-full overflow-hidden">
+
+  <!-- TOP PIXEL HUD (in-flow so it NEVER covers slide content) -->
+  <header class="shrink-0 z-40 px-3 sm:px-5 py-2 border-b-2" style="background: var(--pb-bg); border-color: var(--pb-outline)">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 px-2.5 py-1 px-box text-xs max-w-full">
+        <svg width="22" height="22" viewBox="0 0 128 128" aria-hidden="true" class="shrink-0">
+          <rect x="40" y="16" width="8" height="8" fill="#F6C87A"/>
+          <rect x="48" y="24" width="8" height="8" fill="#F6C87A"/>
+          <rect x="64" y="16" width="8" height="8" fill="#F6C87A"/>
+          <rect x="96" y="20" width="8" height="8" fill="#4DD0C8"/>
+          <rect x="88" y="28" width="24" height="8" fill="#7CE8DF"/>
+          <rect x="96" y="28" width="8" height="8" fill="#FFFFFF"/>
+          <rect x="96" y="36" width="8" height="8" fill="#4DD0C8"/>
+          <rect x="24" y="44" width="64" height="8" fill="#120B10"/>
+          <rect x="16" y="52" width="8" height="44" fill="#120B10"/>
+          <rect x="88" y="52" width="8" height="44" fill="#120B10"/>
+          <rect x="96" y="56" width="12" height="8" fill="#120B10"/>
+          <rect x="104" y="64" width="8" height="20" fill="#120B10"/>
+          <rect x="96" y="84" width="12" height="8" fill="#120B10"/>
+          <rect x="24" y="96" width="64" height="8" fill="#120B10"/>
+          <rect x="12" y="104" width="88" height="8" fill="#120B10"/>
+          <rect x="24" y="52" width="64" height="8" fill="#5A3324"/>
+          <rect x="24" y="60" width="64" height="36" fill="#2F8F8B"/>
+          <rect x="24" y="60" width="16" height="36" fill="#4BB2AC"/>
+          <rect x="72" y="60" width="16" height="36" fill="#216B6B"/>
+          <rect x="48" y="72" width="16" height="8" fill="#F8E7C8"/>
+          <rect x="52" y="80" width="8" height="8" fill="#F6C87A"/>
+          <rect x="96" y="64" width="8" height="20" fill="#216B6B"/>
+        </svg>
+        <div class="leading-tight min-w-0">
+          <div id="hud-brand" class="font-bold tracking-wider truncate" style="color: var(--pb-gold)">PIXEL PR REELS</div>
+          <div id="hud-sub" class="text-[11px] truncate" style="color: var(--pb-muted)"></div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5 px-2.5 py-1 px-box text-xs">
+        <div id="hud-filter" class="hidden items-center gap-1"></div>
+        <div id="hud-hp" class="hidden sm:flex items-center gap-1.5 px-2 py-0.5 px-pill text-[11px] font-bold" style="background: var(--pb-stage)"></div>
+        <div id="hud-blocks" class="flex items-center gap-1"></div>
+        <span id="hud-counter" class="font-bold ml-0.5" style="color: var(--pb-gold)">0/0</span>
+        <button id="btn-sfx" class="px-2 py-0.5 px-pill text-xs font-bold" style="background: var(--pb-card); color: var(--pb-muted)">🔇 SFX</button>
+        <button id="btn-roast" class="px-2 py-0.5 px-pill text-xs font-bold" style="background: var(--pb-card); color: var(--pb-ink)"></button>
+        <button id="btn-receipt" class="px-2 py-0.5 px-pill text-xs font-bold" style="background: var(--pb-teal); color: #FAF0DC"></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- VERTICAL SHORT-VIDEO FEED -->
+  <main id="reels-feed" role="feed" aria-label="Pixel PR Reels"></main>
+
+  <!-- KEYBOARD ARCADE BAR (in-flow footer so it NEVER covers buttons) -->
+  <footer id="kbd-bar" class="hidden lg:flex shrink-0 z-40 items-center justify-center gap-4 px-4 py-1.5 border-t-2 text-xs" style="background: var(--pb-panel); border-color: var(--pb-outline); color: var(--pb-muted)"></footer>
+
+  <!-- FULL-WIDTH SIDE-BY-SIDE DIFF MODAL -->
+  <div id="diff-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background: rgba(18,11,16,0.78)">
+    <div class="w-full max-w-5xl max-h-[85vh] flex flex-col px-box overflow-hidden">
+      <div class="px-4 py-2.5 border-b-2 flex items-center justify-between gap-2 text-xs" style="border-color: var(--pb-outline); background: var(--pb-panel)">
+        <span id="diff-modal-title" class="font-bold truncate" style="color: var(--pb-gold)"></span>
+        <button id="diff-modal-close" class="px-2.5 py-1 px-pill font-bold" style="background: var(--pb-card); color: var(--pb-ink)">✕ ESC</button>
+      </div>
+      <div id="diff-modal-body" class="p-3 overflow-auto" style="background: var(--pb-stage)"></div>
+    </div>
+  </div>
+
+  <script>
+    const PAYLOAD = /*__REELS_PAYLOAD__*/null/*__END_PAYLOAD__*/;
+
+    const UI_DICTS = {
+      zh: {
+        brand: 'PIXEL PR REELS',
+        sfxOff: '🔇 音效',
+        sfxOn: '🔊 音效',
+        roastDark: '🌙 深色',
+        roastLatte: '☀️ 浅色',
+        receiptBtn: '🧾 汇总清单',
+        filterAll: '全部',
+        filterChanges: '特性/变更',
+        filterBugs: '问题',
+        kbdNext: '上下切换',
+        kbdPause: '暂停/继续',
+        kbdMode: '切对比/单轨',
+        kbdAccept: '采纳/确认',
+        kbdDiscard: '丢弃/疑问',
+        modeSplit: '⇄ 同屏对比',
+        modeBug: '🪲 问题态',
+        modeFix: '✓ 修复后',
+        modeBefore: '改动前',
+        modeAfter: '✨ 改动后',
+        modeFeatureOnly: '✨ 新特性演示',
+        act2SplitBug: '② 问题 vs 修复',
+        act3SplitBug: '③ 影响 vs 结果',
+        act2SplitFeat: '② 改动前 vs 改动后',
+        act3SplitFeat: '③ 效果对比',
+        act1: '① 用户操作',
+        act2Bug: '② 出现问题',
+        act3Bug: '③ 造成影响',
+        act2Fix: '② 正常处理',
+        act3Fix: '③ 正常完成',
+        act1Feat: '① 触发入口',
+        act2FeatAfter: '② 新能力生效',
+        act3FeatAfter: '③ 达成效果',
+        act1Before: '① 原有入口',
+        act2FeatBefore: '② 改动前行为',
+        act3FeatBefore: '③ 改动前结果',
+        clipPrefix: '第',
+        clipSuffix: '条',
+        impactTag: '对用户的影响',
+        featureTag: '带来的新能力',
+        changeTag: '行为变化点',
+        impactBadgeBug: '结果',
+        impactBadgeFix: '修复后',
+        impactBadgeAfter: '改动后',
+        impactBadgeBefore: '改动前',
+        pending: '待处理',
+        adopted: '♥ 已采纳',
+        skipped: '✕ 已丢弃',
+        confirmed: '✓ 符合预期',
+        questioned: '? 标为疑问',
+        stampAdopt: '♥ 已采纳',
+        stampSkip: '✕ 已丢弃',
+        stampConfirm: '✓ 符合预期',
+        stampQuestion: '? 有疑问 · 待发评',
+        fixRecipe: '🔧 修复建议',
+        featureRecipe: '🧩 核心实现与改动',
+        expandDiff: '[+] 查看改动前后代码对比',
+        expandChangeDiff: '[+] 查看核心改动代码',
+        zoomDiff: '⤢ 全屏对比',
+        diffOldCol: '改动前',
+        diffNewCol: '改动后',
+        btnDiscard: '丢弃 [D]',
+        btnAdopt: '采纳 [A]',
+        btnQuestion: '有疑问，待发评 [D]',
+        btnConfirm: '符合预期 [A]',
+        prevClip: '▲ 上一条',
+        nextClip: '下一条 ▼',
+        toReceipt: '查看汇总 ▼',
+        autoHint: '选完自动切下一条',
+        verifiedBadge: '✓ 测试已复现',
+        staticBadge: '代码分析',
+        featureBadge: '✨ 新特性',
+        changeBadge: '⇄ 行为变更',
+        bugBadge: '🪲 待修问题',
+        overviewEyebrow: 'MR 全景概览 · 先看懂改动，再排雷',
+        overviewDeckTitle: '本局手牌 · 点击任意卡片直达',
+        overviewScope: '涉及模块',
+        overviewSideEffects: '⚫ 顺带改动 / 潜在影响面',
+        overviewStart: '开始逐条 Review ▼',
+        overviewJumpBugs: '直奔问题排查',
+        linkBugsPrefix: '⚡ 关联隐患 ×',
+        linkParentPrefix: '↳ 源于：',
+        peekHint: '长按画面透视',
+        peekLabelFix: '👁 透视：修复后',
+        peekLabelBug: '👁 透视：问题态',
+        peekLabelAfter: '👁 透视：改动后',
+        peekLabelBefore: '👁 透视：改动前',
+        authorIntentTag: '💬 作者意图：',
+        hpLabel: '上线安全',
+        verdictRequest: 'REQUEST CHANGES · 拦截风险，建议修改',
+        verdictComment: 'COMMENT · 建议微调后合入',
+        verdictApprove: 'LGTM · APPROVE 可以合入',
+        verdictPending: 'REVIEWING · 还有未审项',
+        composerTitle: '写下你的疑问或修改意见（将发到 MR）',
+        composerClear: '清空重写',
+        composerPlaceholder: '输入你对这项改动的疑问或建议…',
+        composerHint: '⌘/Ctrl + Enter 保存并下一条',
+        composerCancel: '收起',
+        composerSaveNext: '保存并下一条 ▼',
+        editCommentLabel: '✏️ 编辑待发评论',
+        quickChips: ['与需求不符', '请确认影响面', '缺边界处理', '建议补单测'],
+        receiptEyebrow: 'PIXEL PR REELS · REVIEW SUMMARY',
+        receiptTitle: '本次 Review 汇总清单',
+        rcptConfirm: '✓ 符合预期：',
+        rcptAdopt: '💬 待发评/待修：',
+        rcptDiscard: '✕ 已丢弃：',
+        rcptPending: '未处理',
+        rewatch: '回看',
+        replayAll: '↺ 回到第 1 条',
+        mrSectionTitle: '💬 评论到 PR / MR',
+        openMrBtn: '🔗 打开 PR / MR 页面',
+        directPostBtn: '🚀 一键直接评论到 PR / MR',
+        directPostSub: '调用本机 gh / glab CLI，直接评论到对应代码行',
+        directPosting: '⏳ 正在通过本地 CLI 发布评论…',
+        directPostDone: '✓ 已全部发布到 PR / MR',
+        copyMrPromptBtn: '💬 发回对话，由 AI 评论到 PR / MR',
+        copyMrPromptSub: '粘贴到聊天框，AI 自动调用 gh / glab 发布',
+        copyMrCliBtn: '>_ 复制终端命令',
+        copyMrCliSub: '粘贴到终端回车，直接发到 PR / MR',
+        copyAiFixBtn: '🤖 复制 AI 处理指令',
+        previewLabel: '预览待发送的评论与终端命令',
+        copiedOk: '✓ 已复制',
+        needAdopt: '请先至少采纳 1 条问题（或对特性标为有疑问），再生成评论或处理指令。',
+        noReelsTitle: '本次未发现明显问题或新增特性卡片',
+        noReelsDesc: '检查过的用户操作路径均正常。',
+        userTag: '用户',
+        paused: '▶ 已暂停',
+        levelCritical: '严重问题',
+        levelWarn: '中风险',
+        levelInfo: '待确认',
+        levelFeature: '✨ 新特性',
+        levelChange: '⇄ 行为变更',
+        promptMrHeader: '请将以下已采纳的 Review 评论（含特性疑问与待修问题）直接发布到对应 MR 的代码行：',
+        promptFixHeader: '请按以下已采纳的问题或特性疑问修改代码：',
+        promptFile: '位置',
+        promptComment: '评论内容'
+      },
+      en: {
+        brand: 'PIXEL PR REELS',
+        sfxOff: '🔇 Sound',
+        sfxOn: '🔊 Sound',
+        roastDark: '🌙 Dark',
+        roastLatte: '☀️ Light',
+        receiptBtn: '🧾 Summary',
+        filterAll: 'All',
+        filterChanges: 'Features',
+        filterBugs: 'Bugs',
+        kbdNext: 'Next/Prev',
+        kbdPause: 'Pause',
+        kbdMode: 'Split/Single',
+        kbdAccept: 'Adopt/Confirm',
+        kbdDiscard: 'Discard/Flag',
+        modeSplit: '⇄ Compare',
+        modeBug: '🪲 Bug',
+        modeFix: '✓ Fixed',
+        modeBefore: 'Before',
+        modeAfter: '✨ After',
+        modeFeatureOnly: '✨ Feature Demo',
+        act2SplitBug: '② Bug vs Fix',
+        act3SplitBug: '③ Impact vs Fixed',
+        act2SplitFeat: '② Before vs After',
+        act3SplitFeat: '③ Outcome Delta',
+        act1: '① User Action',
+        act2Bug: '② Bug Hits',
+        act3Bug: '③ User Impact',
+        act2Fix: '② Handled',
+        act3Fix: '③ Completed',
+        act1Feat: '① Trigger',
+        act2FeatAfter: '② New Capability',
+        act3FeatAfter: '③ Outcome',
+        act1Before: '① Entry',
+        act2FeatBefore: '② Previous Behavior',
+        act3FeatBefore: '③ Previous Result',
+        clipPrefix: 'CLIP',
+        clipSuffix: '',
+        impactTag: 'User Impact',
+        featureTag: 'New Capability',
+        changeTag: 'Behavior Change',
+        impactBadgeBug: 'Result',
+        impactBadgeFix: 'After Fix',
+        impactBadgeAfter: 'After',
+        impactBadgeBefore: 'Before',
+        pending: 'Pending',
+        adopted: '♥ Adopted',
+        skipped: '✕ Discarded',
+        confirmed: '✓ Expected',
+        questioned: '? Flagged',
+        stampAdopt: '♥ ADOPTED',
+        stampSkip: '✕ DISCARDED',
+        stampConfirm: '✓ EXPECTED',
+        stampQuestion: '? FLAGGED FOR MR',
+        fixRecipe: '🔧 Suggested Fix',
+        featureRecipe: '🧩 Key Implementation',
+        expandDiff: '[+] View Side-by-Side Code Diff',
+        expandChangeDiff: '[+] View Key Code Change',
+        zoomDiff: '⤢ Fullscreen Diff',
+        diffOldCol: 'Before',
+        diffNewCol: 'After',
+        btnDiscard: 'Discard [D]',
+        btnAdopt: 'Adopt [A]',
+        btnQuestion: 'Flag / Comment [D]',
+        btnConfirm: 'Looks Good [A]',
+        prevClip: '▲ Prev',
+        nextClip: 'Next ▼',
+        toReceipt: 'Summary ▼',
+        autoHint: 'Auto-advances after choice',
+        verifiedBadge: '✓ Test Verified',
+        staticBadge: 'Code Analysis',
+        featureBadge: '✨ Feature',
+        changeBadge: '⇄ Change',
+        bugBadge: '🪲 Bug',
+        overviewEyebrow: 'MR OVERVIEW · UNDERSTAND CHANGES FIRST, THEN CATCH BUGS',
+        overviewDeckTitle: 'MR DECK · CLICK ANY CARD TO JUMP',
+        overviewScope: 'Affected Scope',
+        overviewSideEffects: '⚫ Side-Effect / Implicit Changes',
+        overviewStart: 'Start Review ▼',
+        overviewJumpBugs: 'Jump to Bugs',
+        linkBugsPrefix: '⚡ Linked Bugs ×',
+        linkParentPrefix: '↳ From: ',
+        peekHint: 'Hold stage to peek',
+        peekLabelFix: '👁 Peeking: After Fix',
+        peekLabelBug: '👁 Peeking: Bug Repro',
+        peekLabelAfter: '👁 Peeking: After',
+        peekLabelBefore: '👁 Peeking: Before',
+        authorIntentTag: '💬 Author Intent: ',
+        hpLabel: 'PROD HP',
+        verdictRequest: 'REQUEST CHANGES · BLOCKERS CAUGHT',
+        verdictComment: 'COMMENT · MINOR FIXES SUGGESTED',
+        verdictApprove: 'LGTM · APPROVE TO SHIP',
+        verdictPending: 'REVIEWING · ITEMS PENDING',
+        composerTitle: 'Write your question / comment for the MR',
+        composerClear: 'Clear',
+        composerPlaceholder: 'Type your question or requested change…',
+        composerHint: '⌘/Ctrl + Enter to save & next',
+        composerCancel: 'Hide',
+        composerSaveNext: 'Save & Next ▼',
+        editCommentLabel: '✏️ Edit comment',
+        quickChips: ['Does not match spec', 'Check blast radius', 'Missing edge case', 'Add unit test'],
+        receiptEyebrow: 'PIXEL PR REELS · REVIEW SUMMARY',
+        receiptTitle: 'Review Summary',
+        rcptConfirm: '✓ Expected: ',
+        rcptAdopt: '💬 To Comment / Fix: ',
+        rcptDiscard: '✕ Discarded: ',
+        rcptPending: 'Pending',
+        rewatch: 'Replay',
+        replayAll: '↺ Back to #1',
+        mrSectionTitle: '💬 Post to MR / PR',
+        openMrBtn: '🔗 Open MR / PR',
+        directPostBtn: '🚀 Post Directly to MR',
+        directPostSub: 'Publishes inline comments via local CLI now',
+        directPosting: '⏳ Publishing comments to MR…',
+        directPostDone: '✓ Published to MR',
+        copyMrPromptBtn: '💬 Send to AI to Post',
+        copyMrPromptSub: 'Paste into chat; AI posts via CLI for you',
+        copyMrCliBtn: '>_ Copy Terminal Command',
+        copyMrCliSub: 'Paste into your terminal to post directly',
+        copyAiFixBtn: '🤖 Copy AI Fix Prompt',
+        previewLabel: 'Preview comments & terminal command',
+        copiedOk: '✓ Copied',
+        needAdopt: 'Adopt at least 1 bug (or flag a feature/change) first to generate comments or fixes.',
+        noReelsTitle: 'No Features or User-Blocking Bugs Listed',
+        noReelsDesc: 'All inspected user flows look normal.',
+        userTag: 'USER',
+        paused: '▶ PAUSED',
+        levelCritical: 'CRITICAL',
+        levelWarn: 'WARNING',
+        levelInfo: 'CHECK',
+        levelFeature: '✨ FEATURE',
+        levelChange: '⇄ CHANGE',
+        promptMrHeader: 'Please post the following review comments (adopted bugs & flagged change questions) directly to the MR / PR lines:',
+        promptFixHeader: 'Please address the following adopted bugs or flagged change items:',
+        promptFile: 'Location',
+        promptComment: 'Comment'
+      }
+    };
+
+    const rawLang = (PAYLOAD?.lang || 'zh-CN').toLowerCase();
+    const baseDict = rawLang.startsWith('zh') ? UI_DICTS.zh : UI_DICTS.en;
+    const T = Object.assign({}, baseDict, PAYLOAD?.uiStrings || {});
+    document.documentElement.lang = PAYLOAD?.lang || 'zh-CN';
+    if (PAYLOAD?.meta?.title) document.title = `${T.brand} · ${PAYLOAD.meta.title}`;
+
+    const REELS = Array.isArray(PAYLOAD?.reels) ? PAYLOAD.reels : [];
+    const MR_CTX = PAYLOAD?.mrContext || null;
+    const OVERVIEW = PAYLOAD?.overview || null;
+    const reelKind = (r) => (r && r.kind ? r.kind : 'bug');
+    const isFeatureLike = (r) => reelKind(r) !== 'bug';
+
+    // ===== TINY 8-BIT SFX ENGINE =====
+    let sfxEnabled = false;
+    let audioCtx = null;
+    function playTone(freqs, dur = 0.075, type = 'square', vol = 0.05) {
+      if (!sfxEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = audioCtx.currentTime;
+        freqs.forEach((f, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(f, now + i * dur);
+          gain.gain.setValueAtTime(vol, now + i * dur);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + (i + 1) * dur);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now + i * dur); osc.stop(now + (i + 1) * dur);
+        });
+      } catch {}
+    }
+    const SFX = {
+      accept: () => playTone([523, 659, 784, 1046], 0.06, 'square', 0.05),
+      discard: () => playTone([330, 240, 175], 0.065, 'square', 0.045),
+      toggle: () => playTone([440, 620], 0.045, 'triangle', 0.045),
+      click: () => playTone([680], 0.03, 'square', 0.03),
+      stamp: () => playTone([196, 130], 0.08, 'square', 0.07)
+    };
+
+    // ===== UTILITIES =====
+    const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const lerp = (a, b, t) => a + (b - a) * clamp(t, 0, 1);
+    const stepT = (t, fps = 9) => Math.floor(t * fps) / fps;
+    const seg = (t, s, e) => clamp((t - s) / (e - s), 0, 1);
+
+    function copyText(text, btnEl, restoreText) {
+      const done = () => {
+        if (!btnEl) return;
+        btnEl.textContent = T.copiedOk;
+        setTimeout(() => { btnEl.textContent = restoreText; }, 1800);
+      };
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else { fallbackCopy(text, done); }
+    }
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); cb(); } catch {}
+      document.body.removeChild(ta);
+    }
+
+    // ===== COLORED SIDE-BY-SIDE DIFF RENDERER =====
+    function highlightInlinePair(oldStr, newStr) {
+      if (oldStr === newStr) return { left: esc(oldStr), right: esc(newStr) };
+      let pre = 0;
+      const minLen = Math.min(oldStr.length, newStr.length);
+      while (pre < minLen && oldStr[pre] === newStr[pre]) pre++;
+      let oldEnd = oldStr.length, newEnd = newStr.length;
+      while (oldEnd > pre && newEnd > pre && oldStr[oldEnd - 1] === newStr[newEnd - 1]) {
+        oldEnd--; newEnd--;
+      }
+      const left = esc(oldStr.slice(0, pre))
+        + (oldEnd > pre ? `<span class="sbs-hl-del">${esc(oldStr.slice(pre, oldEnd))}</span>` : '')
+        + esc(oldStr.slice(oldEnd));
+      const right = esc(newStr.slice(0, pre))
+        + (newEnd > pre ? `<span class="sbs-hl-add">${esc(newStr.slice(pre, newEnd))}</span>` : '')
+        + esc(newStr.slice(newEnd));
+      return { left, right };
+    }
+
+    function renderSideBySideDiff(reel) {
+      const startLine = Number(reel.location?.startLine) || 1;
+      let oldLn = startLine, newLn = startLine;
+      const rows = [];
+      if (typeof reel.beforeCode === 'string' || typeof reel.afterCode === 'string') {
+        const oldLines = (reel.beforeCode || '').split('\n');
+        const newLines = (reel.afterCode || '').split('\n');
+        const maxLen = Math.max(oldLines.length, newLines.length);
+        for (let i = 0; i < maxLen; i++) {
+          const ol = i < oldLines.length ? oldLines[i] : null;
+          const nl = i < newLines.length ? newLines[i] : null;
+          if (ol !== null && nl !== null && ol === nl) {
+            rows.push({ kind: 'ctx', oLn: oldLn++, nLn: newLn++, left: esc(ol), right: esc(nl) });
+          } else {
+            const hl = (ol !== null && nl !== null) ? highlightInlinePair(ol, nl) : { left: ol !== null ? esc(ol) : '', right: nl !== null ? esc(nl) : '' };
+            rows.push({ kind: 'chg', oLn: ol !== null ? oldLn++ : '', nLn: nl !== null ? newLn++ : '', hasDel: ol !== null, hasAdd: nl !== null, left: hl.left, right: hl.right });
+          }
+        }
+      } else {
+        const rawLines = String(reel.fixDiff || '').split('\n');
+        let i = 0;
+        while (i < rawLines.length) {
+          const line = rawLines[i];
+          if (line.startsWith('@@')) { i++; continue; }
+          if (line.startsWith('-') || line.startsWith('+')) {
+            const dels = [], adds = [];
+            while (i < rawLines.length && (rawLines[i].startsWith('-') || rawLines[i].startsWith('+'))) {
+              if (rawLines[i].startsWith('-')) dels.push(rawLines[i].slice(1).replace(/^ /, ''));
+              else adds.push(rawLines[i].slice(1).replace(/^ /, ''));
+              i++;
+            }
+            const maxLen = Math.max(dels.length, adds.length);
+            for (let k = 0; k < maxLen; k++) {
+              const ol = k < dels.length ? dels[k] : null;
+              const nl = k < adds.length ? adds[k] : null;
+              const hl = (ol !== null && nl !== null) ? highlightInlinePair(ol, nl) : { left: ol !== null ? esc(ol) : '', right: nl !== null ? esc(nl) : '' };
+              rows.push({ kind: 'chg', oLn: ol !== null ? oldLn++ : '', nLn: nl !== null ? newLn++ : '', hasDel: ol !== null, hasAdd: nl !== null, left: hl.left, right: hl.right });
+            }
+          } else {
+            const txt = line.startsWith(' ') ? line.slice(1) : line;
+            rows.push({ kind: 'ctx', oLn: oldLn++, nLn: newLn++, left: esc(txt), right: esc(txt) });
+            i++;
+          }
+        }
+      }
+      const oldCount = Math.max(1, oldLn - startLine);
+      const newCount = Math.max(1, newLn - startLine);
+      const locStr = reel.location?.path ? `${reel.location.path}` : '';
+      const trs = rows.map(r => r.kind === 'ctx'
+        ? `<tr><td class="sbs-ln">${r.oLn}</td><td class="sbs-sign"></td><td>${r.left}</td><td class="sbs-ln sbs-mid">${r.nLn}</td><td class="sbs-sign"></td><td>${r.right}</td></tr>`
+        : `<tr><td class="sbs-ln ${r.hasDel ? 'sbs-del-ln' : 'sbs-empty'}">${r.oLn}</td><td class="sbs-sign ${r.hasDel ? 'sbs-del-sign' : 'sbs-empty'}">${r.hasDel ? '-' : ''}</td><td class="${r.hasDel ? 'sbs-del' : 'sbs-empty'}">${r.left}</td><td class="sbs-ln sbs-mid ${r.hasAdd ? 'sbs-add-ln' : 'sbs-empty'}">${r.nLn}</td><td class="sbs-sign ${r.hasAdd ? 'sbs-add-sign' : 'sbs-empty'}">${r.hasAdd ? '+' : ''}</td><td class="${r.hasAdd ? 'sbs-add' : 'sbs-empty'}">${r.right}</td></tr>`
+      ).join('');
+      return `<div class="sbs-wrap">
+        <div class="sbs-hunk flex flex-wrap items-center justify-between gap-2">
+          <span class="font-mono">@@ -${startLine},${oldCount} +${startLine},${newCount} @@ ${esc(locStr)}</span>
+          <span class="text-[11px] opacity-80">${esc(T.diffOldCol)} ⇄ ${esc(T.diffNewCol)}</span>
+        </div>
+        <table class="sbs-table"><colgroup><col style="width:36px"/><col style="width:18px"/><col style="width:calc(50% - 54px)"/><col style="width:36px"/><col style="width:18px"/><col style="width:calc(50% - 54px)"/></colgroup><tbody>${trs}</tbody></table>
+      </div>`;
+    }
+
+    // ===== CRISP PIXEL ART SPRITES =====
+    function pixelUserSprite(mood = 'idle', frame = 0) {
+      const bob = (frame % 2 === 1) ? -2 : 0;
+      const sweat = mood === 'confused' || mood === 'shock';
+      const happy = mood === 'happy';
+      const emote = mood === 'confused'
+        ? `<g transform="translate(26,-8)"><rect x="0" y="0" width="16" height="14" fill="#FAF0DC" stroke="#120B10" stroke-width="2"/><rect x="6" y="3" width="4" height="2" fill="#F06458"/><rect x="8" y="5" width="2" height="2" fill="#F06458"/><rect x="6" y="7" width="2" height="2" fill="#F06458"/><rect x="6" y="10" width="2" height="2" fill="#F06458"/></g>`
+        : mood === 'shock'
+          ? `<g transform="translate(26,-8)"><rect x="0" y="0" width="16" height="14" fill="#F06458" stroke="#120B10" stroke-width="2"/><rect x="7" y="2" width="2" height="6" fill="#FAF0DC"/><rect x="7" y="10" width="2" height="2" fill="#FAF0DC"/></g>`
+          : happy
+            ? `<g transform="translate(28,-8)"><rect x="4" y="0" width="4" height="4" fill="#4DD0C8"/><rect x="0" y="4" width="12" height="4" fill="#7CE8DF"/><rect x="4" y="4" width="4" height="4" fill="#FFFFFF"/><rect x="4" y="8" width="4" height="4" fill="#4DD0C8"/></g>`
+            : '';
+      return `<svg width="64" height="72" viewBox="-4 -12 48 52" aria-hidden="true">
+        ${emote}
+        <g transform="translate(0, ${bob})">
+          <rect x="8" y="2" width="16" height="4" fill="#2A1B24"/>
+          <rect x="6" y="6" width="20" height="4" fill="#5A3324"/>
+          <rect x="6" y="9" width="22" height="2" fill="#E8A252"/>
+          <rect x="8" y="11" width="16" height="10" fill="#F8E7C8"/>
+          <rect x="6" y="11" width="2" height="10" fill="#2A1B24"/>
+          <rect x="24" y="11" width="2" height="10" fill="#2A1B24"/>
+          ${happy
+            ? `<rect x="11" y="14" width="3" height="2" fill="#2A1B24"/><rect x="18" y="14" width="3" height="2" fill="#2A1B24"/>`
+            : `<rect x="11" y="13" width="2" height="3" fill="#2A1B24"/><rect x="19" y="13" width="2" height="3" fill="#2A1B24"/>`}
+          ${mood === 'shock'
+            ? `<rect x="14" y="17" width="4" height="3" fill="#B53B34"/>`
+            : happy
+              ? `<rect x="13" y="18" width="6" height="2" fill="#B53B34"/>`
+              : `<rect x="14" y="18" width="4" height="1.5" fill="#8C5338"/>`}
+          ${sweat ? `<rect x="21" y="12" width="2" height="4" fill="#4DD0C8"/>` : ''}
+          <rect x="6" y="21" width="20" height="11" fill="#2F8F8B"/>
+          <rect x="8" y="21" width="6" height="11" fill="#4BB2AC"/>
+          <rect x="20" y="21" width="6" height="11" fill="#216B6B"/>
+          <rect x="4" y="21" width="2" height="11" fill="#2A1B24"/>
+          <rect x="26" y="21" width="2" height="11" fill="#2A1B24"/>
+          <rect x="6" y="32" width="20" height="2" fill="#2A1B24"/>
+          <rect x="14" y="24" width="4" height="4" fill="#F6C87A"/>
+          <rect x="8" y="34" width="5" height="4" fill="#2A1B24"/>
+          <rect x="19" y="34" width="5" height="4" fill="#2A1B24"/>
+        </g>
+      </svg>`;
+    }
+
+    function pixelCrashFaceSVG(size = 44) {
+      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="2" y="2" width="20" height="20" fill="#FFEBE9" stroke="#120B10" stroke-width="2"/>
+        <!-- X_X dead eyes -->
+        <rect x="5" y="6" width="2" height="2" fill="#CF222E"/><rect x="9" y="6" width="2" height="2" fill="#CF222E"/>
+        <rect x="7" y="8" width="2" height="2" fill="#CF222E"/>
+        <rect x="5" y="10" width="2" height="2" fill="#CF222E"/><rect x="9" y="10" width="2" height="2" fill="#CF222E"/>
+        <rect x="13" y="6" width="2" height="2" fill="#CF222E"/><rect x="17" y="6" width="2" height="2" fill="#CF222E"/>
+        <rect x="15" y="8" width="2" height="2" fill="#CF222E"/>
+        <rect x="13" y="10" width="2" height="2" fill="#CF222E"/><rect x="17" y="10" width="2" height="2" fill="#CF222E"/>
+        <!-- Sad mouth -->
+        <rect x="8" y="16" width="8" height="2" fill="#120B10"/>
+        <rect x="6" y="18" width="2" height="2" fill="#120B10"/>
+        <rect x="16" y="18" width="2" height="2" fill="#120B10"/>
+      </svg>`;
+    }
+
+    function pixelBugSVG(size = 20) {
+      return `<svg width="${size}" height="${size}" viewBox="0 0 16 16" aria-hidden="true">
+        <rect x="4" y="2" width="2" height="2" fill="#120B10"/><rect x="10" y="2" width="2" height="2" fill="#120B10"/>
+        <rect x="5" y="4" width="6" height="2" fill="#2A1B24"/>
+        <rect x="4" y="6" width="8" height="7" fill="#F06458"/>
+        <rect x="5" y="7" width="2" height="2" fill="#F6C87A"/><rect x="9" y="9" width="2" height="2" fill="#F6C87A"/>
+        <rect x="7" y="6" width="2" height="7" fill="#2A1B24"/>
+        <rect x="2" y="7" width="2" height="2" fill="#120B10"/><rect x="12" y="7" width="2" height="2" fill="#120B10"/>
+        <rect x="2" y="10" width="2" height="2" fill="#120B10"/><rect x="12" y="10" width="2" height="2" fill="#120B10"/>
+        <rect x="5" y="13" width="6" height="2" fill="#120B10"/>
+      </svg>`;
+    }
+
+    function pixelShieldSVG(size = 28) {
+      return `<svg width="${size}" height="${size}" viewBox="0 0 16 16" aria-hidden="true">
+        <rect x="3" y="1" width="10" height="2" fill="#120B10"/>
+        <rect x="2" y="3" width="12" height="7" fill="#2F8F8B"/>
+        <rect x="3" y="3" width="4" height="7" fill="#4DD0C8"/>
+        <rect x="4" y="10" width="8" height="3" fill="#216B6B"/>
+        <rect x="6" y="13" width="4" height="2" fill="#120B10"/>
+        <rect x="6" y="5" width="4" height="2" fill="#FAF0DC"/>
+        <rect x="7" y="4" width="2" height="6" fill="#FAF0DC"/>
+      </svg>`;
+    }
+
+    function pixelLockSVG(size = 24, color = '#F06458') {
+      return `<svg width="${size}" height="${size}" viewBox="0 0 16 16" aria-hidden="true">
+        <rect x="5" y="2" width="6" height="2" fill="#120B10"/>
+        <rect x="4" y="4" width="2" height="4" fill="#120B10"/><rect x="10" y="4" width="2" height="4" fill="#120B10"/>
+        <rect x="2" y="7" width="12" height="8" fill="${color}" stroke="#120B10" stroke-width="1.5"/>
+        <rect x="7" y="9" width="2" height="4" fill="#120B10"/>
+      </svg>`;
+    }
+
+    function pixelCursor(xPct, yPct, clicking) {
+      return `<div style="position:absolute; left:${xPct}%; top:${yPct}%; z-index:30; pointer-events:none; transform:translate(-2px,-2px) scale(${clicking ? 0.84 : 1});">
+        <svg width="24" height="24" viewBox="0 0 16 16">
+          <rect x="2" y="1" width="2" height="12" fill="#120B10"/>
+          <rect x="4" y="2" width="2" height="10" fill="#FAF0DC"/>
+          <rect x="6" y="4" width="2" height="7" fill="#FAF0DC"/>
+          <rect x="8" y="6" width="2" height="4" fill="#FAF0DC"/>
+          <rect x="10" y="8" width="2" height="2" fill="#FAF0DC"/>
+          <rect x="4" y="1" width="2" height="1" fill="#120B10"/>
+          <rect x="6" y="3" width="2" height="1" fill="#120B10"/>
+          <rect x="8" y="5" width="2" height="1" fill="#120B10"/>
+          <rect x="10" y="7" width="2" height="1" fill="#120B10"/>
+          <rect x="12" y="8" width="1" height="3" fill="#120B10"/>
+          <rect x="7" y="11" width="2" height="3" fill="#F6C87A"/>
+          <rect x="9" y="13" width="2" height="2" fill="#120B10"/>
+        </svg>
+      </div>`;
+    }
+
+    function pixelBurst(xPct, yPct, p, color = '#F06458') {
+      if (p <= 0 || p >= 1) return '';
+      const d = Math.round(lerp(6, 26, p));
+      const op = p > 0.7 ? 0.4 : 1;
+      return `<div style="position:absolute; left:${xPct}%; top:${yPct}%; z-index:26; pointer-events:none; opacity:${op};">
+        <div style="position:absolute; left:${-d}px; top:${-d}px; width:6px; height:6px; background:${color}; border:1px solid #120B10;"></div>
+        <div style="position:absolute; left:${d}px; top:${-d}px; width:6px; height:6px; background:${color}; border:1px solid #120B10;"></div>
+        <div style="position:absolute; left:${-d}px; top:${d}px; width:6px; height:6px; background:${color}; border:1px solid #120B10;"></div>
+        <div style="position:absolute; left:${d}px; top:${d}px; width:6px; height:6px; background:${color}; border:1px solid #120B10;"></div>
+      </div>`;
+    }
+
+    // 3-ACT BEAT BAR + ACT 3 OUTCOME BANNER (In-flow flex rows so nothing ever overlaps!)
+    const IS_ZH = rawLang.startsWith('zh');
+    const L = (zh, en) => (IS_ZH ? zh : en);
+
+    function actBarHTML(act, isFix, feat = false, isSplit = false, pinnedAct = null) {
+      const steps = isSplit
+        ? [
+            { idx: 1, label: feat ? T.act1Feat : T.act1, activeCol: '#F6C87A' },
+            { idx: 2, label: feat ? T.act2SplitFeat : T.act2SplitBug, activeCol: '#4DD0C8' },
+            { idx: 3, label: feat ? T.act3SplitFeat : T.act3SplitBug, activeCol: '#63D498' }
+          ]
+        : feat
+        ? [
+            { idx: 1, label: isFix ? T.act1Feat : T.act1Before, activeCol: '#F6C87A' },
+            { idx: 2, label: isFix ? T.act2FeatAfter : T.act2FeatBefore, activeCol: isFix ? '#4DD0C8' : '#E8A252' },
+            { idx: 3, label: isFix ? T.act3FeatAfter : T.act3FeatBefore, activeCol: isFix ? '#63D498' : '#E8A252' }
+          ]
+        : [
+            { idx: 1, label: T.act1, activeCol: '#F6C87A' },
+            { idx: 2, label: isFix ? T.act2Fix : T.act2Bug, activeCol: isFix ? '#4DD0C8' : '#F06458' },
+            { idx: 3, label: isFix ? T.act3Fix : T.act3Bug, activeCol: isFix ? '#63D498' : '#F06458' }
+          ];
+      return `<div class="shrink-0 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 text-xs">
+        ${steps.map(st => {
+          const active = act === st.idx;
+          const past = act > st.idx;
+          const isPinned = pinnedAct === st.idx;
+          const bg = active ? st.activeCol : (past ? 'var(--pb-card)' : 'var(--pb-panel)');
+          const fg = active ? '#120B10' : 'var(--pb-muted)';
+          const ring = isPinned ? 'outline:2px solid #FAF0DC; outline-offset:1px;' : '';
+          return `<button type="button" data-act-jump="${st.idx}" title="${esc(L('点击固定到这一步，再次点击继续播放', 'Click to pin this step; click again to resume'))}" class="px-2.5 py-0.5 px-pill font-bold cursor-pointer hover:brightness-110 transition-opacity" style="background:${bg}; color:${fg}; opacity:${active ? 1 : (past ? 0.85 : 0.65)}; ${ring}">${isPinned ? '📌 ' : ''}${esc(st.label)}</button>`;
+        }).join('<span style="color:var(--pb-muted)">▸</span>')}
+      </div>`;
+    }
+
+    function act3ImpactOverlay(act, isFix, reel, enterAct3, compact = false) {
+      const s = reel.scene || {};
+      const feat = isFeatureLike(reel);
+      const hiddenCls = act < 3 ? 'opacity-0 invisible' : (enterAct3 ? 'px-slam' : '');
+      const padCls = compact ? 'px-2.5 py-1 text-[11px] sm:text-xs' : 'px-3.5 py-2 text-xs sm:text-sm';
+      if (feat) {
+        const msg = isFix
+          ? (s.afterOutcome || s.fixOutcome || reel.title)
+          : (s.beforeOutcome || s.bugOutcome || reel.desc);
+        return `<div class="${isFix ? 'impact-banner-feature' : 'impact-banner-before'} ${hiddenCls} ${padCls} font-bold flex items-center gap-2 max-w-xl pointer-events-none">
+          <span class="px-1.5 py-0.5 text-[10px] sm:text-[11px] font-bold shrink-0" style="background:#120B10; color:${isFix ? '#8CF2DF' : '#F6C87A'}">${esc(isFix ? T.impactBadgeAfter : T.impactBadgeBefore)}</span>
+          <span class="leading-snug">${esc(msg)}</span>
+        </div>`;
+      }
+      const msg = isFix
+        ? (s.fixOutcome || reel.fixHeadline)
+        : (s.bugOutcome || reel.userImpact || reel.title);
+      return `<div class="${isFix ? 'impact-banner-fix' : 'impact-banner-bug'} ${hiddenCls} ${padCls} font-bold flex items-center gap-2 max-w-xl pointer-events-none">
+        <span class="px-1.5 py-0.5 text-[10px] sm:text-[11px] font-bold shrink-0" style="background:#120B10; color:${isFix ? '#8CF2DF' : '#FFD580'}">${esc(isFix ? T.impactBadgeFix : T.impactBadgeBug)}</span>
+        <span class="leading-snug">${esc(msg)}</span>
+      </div>`;
+    }
+
+    // ===== EXTRA PIXEL SERVICE / ACTOR ICONS FOR FLOW & COMPARE =====
+    function pixelNodeIconSVG(kind = 'server', size = 24) {
+      if (kind === 'user' || kind === 'client' || kind === 'app') {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 16 16" aria-hidden="true">
+          <rect x="5" y="1" width="6" height="2" fill="#120B10"/>
+          <rect x="4" y="3" width="8" height="5" fill="#F8E7C8" stroke="#120B10" stroke-width="1.2"/>
+          <rect x="6" y="5" width="1.5" height="1.5" fill="#120B10"/><rect x="9" y="5" width="1.5" height="1.5" fill="#120B10"/>
+          <rect x="3" y="9" width="10" height="6" fill="#2F8F8B" stroke="#120B10" stroke-width="1.2"/>
+          <rect x="6" y="10" width="4" height="2" fill="#F6C87A"/>
+        </svg>`;
+      }
+      if (kind === 'db' || kind === 'database' || kind === 'cache') {
+        const fill = kind === 'cache' ? '#E8A252' : '#4DD0C8';
+        return `<svg width="${size}" height="${size}" viewBox="0 0 16 16" aria-hidden="true">
+          <rect x="2" y="2" width="12" height="4" fill="${fill}" stroke="#120B10" stroke-width="1.2"/>
+          <rect x="2" y="6" width="12" height="4" fill="${fill}" stroke="#120B10" stroke-width="1.2"/>
+          <rect x="2" y="10" width="12" height="4" fill="${fill}" stroke="#120B10" stroke-width="1.2"/>
+          <rect x="4" y="3" width="3" height="1.5" fill="#FAF0DC"/>
+          <rect x="4" y="7" width="3" height="1.5" fill="#FAF0DC"/>
+          <rect x="4" y="11" width="3" height="1.5" fill="#FAF0DC"/>
+        </svg>`;
+      }
+      if (kind === 'queue' || kind === 'webhook' || kind === 'mail') {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 16 16" aria-hidden="true">
+          <rect x="1" y="3" width="14" height="10" fill="#F6C87A" stroke="#120B10" stroke-width="1.2"/>
+          <rect x="3" y="5" width="2" height="2" fill="#120B10"/><rect x="5" y="7" width="2" height="2" fill="#120B10"/>
+          <rect x="7" y="8" width="2" height="2" fill="#120B10"/><rect x="9" y="7" width="2" height="2" fill="#120B10"/>
+          <rect x="11" y="5" width="2" height="2" fill="#120B10"/>
+        </svg>`;
+      }
+      if (kind === 'shield' || kind === 'auth') {
+        return pixelShieldSVG(size);
+      }
+      // Default: server / API / service box
+      return `<svg width="${size}" height="${size}" viewBox="0 0 16 16" aria-hidden="true">
+        <rect x="2" y="2" width="12" height="5" fill="#5E4352" stroke="#120B10" stroke-width="1.2"/>
+        <rect x="2" y="9" width="12" height="5" fill="#5E4352" stroke="#120B10" stroke-width="1.2"/>
+        <rect x="4" y="4" width="2" height="1.5" fill="#63D498"/>
+        <rect x="8" y="4" width="4" height="1.5" fill="#F8E7C8"/>
+        <rect x="4" y="11" width="2" height="1.5" fill="#F6C87A"/>
+        <rect x="8" y="11" width="4" height="1.5" fill="#F8E7C8"/>
+      </svg>`;
+    }
+
+    // ===== SAFE SANITIZER FOR CUSTOM 3-ACT ESCAPE HATCH =====
+    const UNSAFE_TAGS = new Set(['SCRIPT', 'IFRAME', 'OBJECT', 'EMBED', 'LINK', 'META', 'BASE', 'STYLE', 'FOREIGNOBJECT', 'AUDIO', 'VIDEO', 'FORM', 'INPUT', 'TEXTAREA', 'SELECT', 'BUTTON']);
+    function sanitizeCustomHTML(rawHtml) {
+      if (typeof rawHtml !== 'string' || !rawHtml.trim()) return '';
+      const tpl = document.createElement('template');
+      tpl.innerHTML = rawHtml;
+      const walk = (root) => {
+        Array.from(root.children).forEach((el) => {
+          if (UNSAFE_TAGS.has(el.tagName.toUpperCase())) {
+            el.remove();
+            return;
+          }
+          Array.from(el.attributes).forEach((attr) => {
+            const name = attr.name.toLowerCase();
+            const val = String(attr.value || '').trim().toLowerCase();
+            if (name.startsWith('on') || name === 'srcdoc') {
+              el.removeAttribute(attr.name);
+            } else if ((name === 'href' || name === 'xlink:href' || name === 'src') && (val.startsWith('javascript:') || val.startsWith('data:'))) {
+              el.removeAttribute(attr.name);
+            }
+          });
+          walk(el);
+        });
+      };
+      walk(tpl.content);
+      return tpl.innerHTML;
+    }
+
+    // ===== LEGACY 9-TEMPLATE ADAPTER + BEFORE/AFTER ALIASES -> V3 4 UNIVERSAL CANVASES =====
+    function normalizeSceneAliases(raw) {
+      const s = Object.assign({}, raw || {});
+      if (s.beforeBadge && !s.bugBadge) s.bugBadge = s.beforeBadge;
+      if (s.afterBadge && !s.fixBadge) s.fixBadge = s.afterBadge;
+      if (s.beforeOutcome && !s.bugOutcome) s.bugOutcome = s.beforeOutcome;
+      if (s.afterOutcome && !s.fixOutcome) s.fixOutcome = s.afterOutcome;
+      if (s.captions) {
+        s.captions = Object.assign({}, s.captions, {
+          bug: s.captions.bug || s.captions.before || [],
+          fix: s.captions.fix || s.captions.after || []
+        });
+      }
+      if (s.steps) {
+        s.steps = Object.assign({}, s.steps, {
+          bug: s.steps.bug || s.steps.before || [],
+          fix: s.steps.fix || s.steps.after || []
+        });
+      }
+      if (s.acts) {
+        s.acts = Object.assign({}, s.acts, {
+          bug: s.acts.bug || s.acts.before || [],
+          fix: s.acts.fix || s.acts.after || []
+        });
+      }
+      if (Array.isArray(s.nodes)) {
+        s.nodes = s.nodes.map(nd => Object.assign({}, nd, {
+          bugBadge: nd.bugBadge ?? nd.beforeBadge,
+          fixBadge: nd.fixBadge ?? nd.afterBadge,
+          bugValue: nd.bugValue ?? nd.beforeValue,
+          fixValue: nd.fixValue ?? nd.afterValue
+        }));
+      }
+      if (Array.isArray(s.rows)) {
+        s.rows = s.rows.map(r => Object.assign({}, r, {
+          fix: r.fix ?? r.after,
+          bug: r.bug ?? r.before
+        }));
+      }
+      if (Array.isArray(s.items)) {
+        s.items = s.items.map(it => Object.assign({}, it, {
+          fixValue: it.fixValue ?? it.afterValue,
+          bugValue: it.bugValue ?? it.beforeValue,
+          fixText: it.fixText ?? it.afterText,
+          bugText: it.bugText ?? it.beforeText
+        }));
+      }
+      return s;
+    }
+
+    function normalizeReelToV3(reel) {
+      const tpl = reel.template || 'screen';
+      const s = normalizeSceneAliases(reel.scene || {});
+      if (['screen', 'flow', 'compare', 'data-diff', 'custom'].includes(tpl)) {
+        return { tpl, s };
+      }
+      // Smooth backward compatibility for v1/v2 scripts
+      if (tpl === 'page-crash') {
+        const fields = Array.isArray(s.fields) && s.fields.length ? s.fields : [L('收款人姓名', 'Recipient Name'), L('银行账号', 'Account Number')];
+        return {
+          tpl: 'screen',
+          s: Object.assign({}, s, {
+            bugEffect: 'crash',
+            items: fields.map(f => ({ type: 'input', label: f, value: s.placeholder || L('请输入', 'Enter value'), fixValue: s.safeInputNote || L('✓ 可以正常输入并校验', '✓ Validated normally') })),
+            button: { label: s.buttonLabel || L('提交', 'Submit') }
+          })
+        };
+      }
+      if (tpl === 'rogue-field') {
+        return {
+          tpl: 'screen',
+          s: Object.assign({}, s, {
+            fixBadge: s.safeBadge || L('显示正常', 'Clean'),
+            items: [{ type: 'input', label: s.normalFieldLabel || L('银行账号', 'Account Number'), value: s.normalFieldValue || '6222 **** 8899' }],
+            rogueItem: { label: s.rogueFieldLabel || L('多出来的隐藏项', 'Unexpected Field'), tag: s.rogueTag || L('本应隐藏', 'Leaked'), text: s.roguePlaceholder || L('用户不知道这里要不要填', 'Unexpected field') },
+            button: { label: s.buttonLabel || L('确认提交', 'Submit'), bugState: 'disabled' }
+          })
+        };
+      }
+      if (tpl === 'poof-vanish') {
+        return {
+          tpl: 'screen',
+          s: Object.assign({}, s, {
+            items: [
+              { type: 'select', label: s.mainRowLabel || L('选择类型', 'Select Type'), value: s.initialValue || L('请选择', 'Select'), act2Value: s.selectedValue || s.mainRowValue || 'Option B' },
+              { type: 'input', label: s.vanishRowLabel || L('对应输入框', 'Target Input'), act1Text: s.waitingText || L('选完上方类型后显示', 'Waiting for selection'), bugState: 'missing', bugText: s.vanishPlaceholder || L('输入框没有显示', 'Input missing'), fixText: s.fixValue || L('输入框已正常显示', 'Input rendered') }
+            ],
+            button: { label: s.buttonLabel || L('下一步', 'Continue'), bugState: 'disabled' },
+            cursorSelect: true
+          })
+        };
+      }
+      if (tpl === 'dead-click') {
+        return {
+          tpl: 'screen',
+          s: Object.assign({}, s, {
+            bugEffect: 'dead-click',
+            items: [{ type: 'input', label: s.inputLabel || L('输入值', 'Input'), prefix: s.inputPrefix || '', value: s.inputValue ?? '0', silentNote: s.silentNote, fixError: s.fixErrorText || L('输入无效', 'Invalid value') }],
+            metaText: s.secondaryMeta || '',
+            button: { label: s.buttonLabel || L('提交', 'Submit'), deadLabel: s.swallowedLabel || L('无反应', 'Ignored') }
+          })
+        };
+      }
+      if (tpl === 'zombie-lock') {
+        const rows = (s.lockedItems || [L('选项 A', 'Option A'), L('选项 B', 'Option B')]).map(it => ({ type: 'row', label: it, value: '✓' }));
+        return {
+          tpl: 'screen',
+          s: Object.assign({}, s, {
+            bugEffect: 'lock',
+            lockBanner: s.statusBanner || L('无加载提示 · 全页无法点击', 'No spinner · Page frozen'),
+            fixBanner: s.fixBanner || L('提示处理中，并提供查看进度入口', 'Clear status + exit'),
+            items: rows,
+            button: { label: s.lockedButtonLabel || L('支付', 'Submit'), fixLabel: s.fixButtonLabel || L('查看进度', 'View Status'), bugState: 'disabled' }
+          })
+        };
+      }
+      if (tpl === 'value-hijack') {
+        const items = [
+          { type: 'input', label: s.inputLabel || L('金额', 'Amount'), value: s.inputValue || '$10' },
+          { type: 'metric', label: s.targetRowLabel || L('手续费', 'Fee'), value: s.realValue || '—', bugValue: `${s.wrongValue || '$30.00'} ${s.wrongTag || ''}`.trim(), bugState: 'danger', fixValue: `${s.realValue || '$0.30'} ✓`, shimmerInFixAct2: true }
+        ];
+        if (s.secondaryRowLabel) {
+          items.push({ type: 'metric', label: s.secondaryRowLabel, value: s.secondaryReal || '—', bugValue: s.secondaryWrong || '', bugState: 'warn', fixValue: s.secondaryReal || '—' });
+        }
+        return {
+          tpl: 'screen',
+          s: Object.assign({}, s, { badge: s.idleBadge || L('准备', 'Ready'), act2Badge: s.loadingBadge || L('计算中', 'Updating'), items })
+        };
+      }
+      if (tpl === 'multi-kiosk') {
+        return {
+          tpl: 'compare',
+          s: Object.assign({}, s, {
+            trigger: s.triggerBomb || L('同一用户操作', 'Same User Action'),
+            items: (s.kiosks || []).map(k => ({ name: k.name, safeInBug: k.safeInBug, safeLabel: k.safeLabel, safeSub: k.safeSub, failLabel: k.crashLabel, failSub: k.crashSub }))
+          })
+        };
+      }
+      if (tpl === 'double-tap') {
+        return {
+          tpl: 'screen',
+          s: Object.assign({}, s, {
+            bugEffect: 'double-tap',
+            items: [{ type: 'input', label: L('当前金额', 'Amount'), value: s.fieldValue || '$55.00' }],
+            errorBanner: s.errorBanner,
+            reloadingText: s.reloadingText,
+            doneText: s.doneText,
+            button: { label: s.buttonLabel || L('提交', 'Submit'), fixAct1Label: s.fixButtonLabel || L('重试', 'Retry') }
+          })
+        };
+      }
+      // race-collision legacy
+      return {
+        tpl: 'screen',
+        s: Object.assign({}, s, {
+          bugEffect: 'flash',
+          badge: s.typingBadge || L('输入中', 'Typing'),
+          bugBadge: s.disruptBadge || L('整表重刷', 'Disrupted'),
+          fixBadge: s.safeBadge || L('输入稳定', 'Stable'),
+          items: [{ type: 'typing', label: s.inputLabel || L('当前输入', 'Input'), typingText: s.typingText || '6222 8899', bugValue: s.corruptedValue || L('被重刷或覆盖', 'Overwritten') }],
+          note: s.idleNote,
+          bugNote: s.disruptNote,
+          fixNote: s.safeNote
+        })
+      };
+    }
+
+    // ===== V3 UNIVERSAL 4-CANVAS + CUSTOM 3-ACT ENGINE =====
+    function renderUniversalScene(reel, rawT, mode, compact = false, pinnedAct = null) {
+      const dur = Number(reel.duration) || 7.2;
+      const t = stepT(rawT, 9);
+      const act = t < dur * 0.30 ? 1 : (t < dur * 0.67 ? 2 : 3);
+      const enterAct2 = t >= dur * 0.30 && t < dur * 0.36;
+      const enterAct3 = t >= dur * 0.67 && t < dur * 0.73;
+      const frame = Math.floor(rawT * 3);
+      const isFix = mode === 'fix';
+      const feat = isFeatureLike(reel);
+      const { tpl, s } = normalizeReelToV3(reel);
+      const bugCaps = (s.captions && s.captions.bug) || [];
+      const fixCaps = (s.captions && s.captions.fix) || [];
+      const pickCap = (arr, i, fb) => arr[Math.min(i, Math.max(0, arr.length - 1))] || fb;
+      const pickFeatCap = (i, fb) => {
+        if (isFix) {
+          if (fixCaps.length >= 3) return pickCap(fixCaps, i, fb);
+          if (i === 0) return pickCap(bugCaps, 0, pickCap(fixCaps, 0, fb));
+          return pickCap(fixCaps, i - 1, fb);
+        }
+        return pickCap(bugCaps, i, fb);
+      };
+
+      const wrapStage = (bodyHTML, shake = false, overlays = '') => compact
+        ? `<div class="relative w-full flex-1 flex flex-col justify-between p-2.5 gap-2 ${shake && !feat ? 'px-shake' : ''}">
+            <div data-fit-box="1" class="flex-1 flex items-center justify-center gap-2 min-h-0 w-full">
+              ${bodyHTML}
+            </div>
+            <div class="shrink-0 flex items-center justify-center">${act3ImpactOverlay(act, isFix, reel, enterAct3, true)}</div>
+            ${overlays}
+          </div>`
+        : `<div class="relative w-full flex-1 flex flex-col justify-between px-4 pt-2 pb-[76px] gap-2.5 ${shake && !feat ? 'px-shake' : ''}">
+            <div data-fit-box="1" class="flex-1 flex items-center justify-center gap-4 min-h-0 w-full">
+              ${bodyHTML}
+            </div>
+            <div class="shrink-0 min-h-[42px] flex items-center justify-center">
+              ${act3ImpactOverlay(act, isFix, reel, enterAct3, false)}
+            </div>
+            ${overlays}
+          </div>`;
+
+      // ============================================================
+      // CANVAS 1: `screen` — Universal UI / App / Form / List Canvas
+      // ============================================================
+      if (tpl === 'screen') {
+        const eff = s.bugEffect || 'none';
+        const inBug = act >= 2 && !isFix;
+        const inFix = act >= 2 && isFix;
+        const items = Array.isArray(s.items) ? s.items : [];
+        const btn = s.button || null;
+
+        // Cursor & burst for dead-click or cursorSelect
+        let overlays = '';
+        let clicks = 0;
+        let clicking = false;
+        let showDeadFixErr = false;
+        let shake = false;
+        let mood = act === 1 ? 'idle' : (isFix ? 'happy' : (feat ? 'idle' : 'shock'));
+
+        if (eff === 'dead-click') {
+          let cx = 24, cy = 24, burst = '';
+          if (act === 1) {
+            const p = seg(t, 0.1, dur * 0.22);
+            cx = lerp(24, 54, p); cy = lerp(24, 44, p);
+            clicking = t >= dur * 0.16 && t < dur * 0.21;
+          } else {
+            cx = 74; cy = 62;
+            if (isFix) {
+              clicking = t >= dur * 0.32 && t < dur * 0.37;
+              if (t >= dur * 0.32 && t < dur * 0.44) burst = pixelBurst(74, 62, (t - dur * 0.32) / (dur * 0.12), '#63D498');
+              showDeadFixErr = t >= dur * 0.35;
+              mood = showDeadFixErr ? 'happy' : 'idle';
+            } else {
+              if (t >= dur * 0.32) clicks = 1;
+              if (t >= dur * 0.46) clicks = 2;
+              if (t >= dur * 0.60) clicks = 3;
+              clicking = (t >= dur * 0.32 && t < dur * 0.36) || (t >= dur * 0.46 && t < dur * 0.50) || (t >= dur * 0.60 && t < dur * 0.64);
+              if (t >= dur * 0.32 && t < dur * 0.42) burst += pixelBurst(74, 62, (t - dur * 0.32) / (dur * 0.1));
+              if (t >= dur * 0.46 && t < dur * 0.56) burst += pixelBurst(74, 62, (t - dur * 0.46) / (dur * 0.1));
+              if (t >= dur * 0.60 && t < dur * 0.70) burst += pixelBurst(74, 62, (t - dur * 0.60) / (dur * 0.1));
+              mood = clicks >= 2 ? 'shock' : 'confused';
+              shake = (t >= dur * 0.46 && t < dur * 0.50) || (t >= dur * 0.60 && t < dur * 0.64);
+            }
+          }
+          overlays = burst + pixelCursor(cx, cy, clicking);
+        } else if (s.cursorSelect) {
+          const cx = act === 1 ? lerp(30, 65, seg(t, 0.2, dur * 0.26)) : 65;
+          const cy = act === 1 ? lerp(28, 43, seg(t, 0.2, dur * 0.26)) : 58;
+          clicking = t >= dur * 0.24 && t < dur * 0.31;
+          overlays = pixelCursor(cx, cy, clicking);
+          shake = inBug && enterAct2;
+        } else {
+          if (eff === 'double-tap' && inBug) mood = 'confused';
+          if (s.rogueItem && inBug) mood = 'confused';
+          shake = inBug && enterAct2;
+        }
+
+        const caption = feat
+          ? pickFeatCap(act - 1, isFix ? L('新能力按预期生效。', 'New capability works as expected.') : L('改动前的原有交互。', 'Previous behavior before this change.'))
+          : act === 1
+            ? pickCap(bugCaps, 0, L('用户正在操作当前页面。', 'User interacts with the screen.'))
+            : isFix
+              ? pickCap(fixCaps, act === 3 ? 1 : 0, L('修复后界面按预期响应。', 'After fix, the screen behaves as expected.'))
+              : pickCap(bugCaps, act === 3 ? Math.max(2, bugCaps.length - 1) : 1, L('界面出现异常，用户操作受阻。', 'The screen fails and blocks the user.'));
+
+        const crashed = eff === 'crash' && inBug;
+        const locked = eff === 'lock' && inBug;
+        const flash = eff === 'flash' && inBug && (frame % 2 === 0);
+        const barW = ((frame % 3) + 1) * 26;
+
+        const headerBadge = inBug && s.bugBadge ? s.bugBadge
+          : inFix && s.fixBadge ? s.fixBadge
+          : (act === 2 && s.act2Badge) ? s.act2Badge
+          : (eff === 'double-tap' ? (act === 3 ? L('第 2 次点击', 'Click #2') : act === 2 ? L('第 1 次点击', 'Click #1') : L('准备点击', 'Ready')) : (s.badge || ''));
+        const badgeBg = inBug && (s.bugBadge || locked) ? '#C9362E' : (inFix && s.fixBadge ? '#1F7A4D' : (act === 2 && s.act2Badge ? 'var(--pb-amber)' : 'var(--pb-card)'));
+        const badgeFg = (inBug && (s.bugBadge || locked)) || (inFix && s.fixBadge) ? '#FFFFFF' : (act === 2 && s.act2Badge ? '#120B10' : 'var(--pb-muted)');
+
+        const renderItem = (it) => {
+          const kind = it.type || 'input';
+          if (kind === 'select') {
+            const val = act >= 2 && it.act2Value ? it.act2Value : (it.value || L('请选择', 'Select'));
+            return `<div class="space-y-1">
+              <div class="text-xs" style="color:var(--pb-muted)">${esc(it.label || '')}</div>
+              <div class="px-3 py-1.5 text-xs font-bold flex items-center justify-between" style="border:2px solid ${act >= 2 ? 'var(--pb-teal-hi)' : 'var(--pb-outline)'}; background:var(--pb-stage)">
+                <span>${esc(val)}</span><span>▾</span>
+              </div>
+            </div>`;
+          }
+          if (kind === 'typing') {
+            const full = it.typingText || '6222 8899';
+            const shown = act === 1
+              ? full.slice(0, Math.max(1, Math.floor(seg(t, 0.1, dur * 0.28) * full.length)))
+              : (inBug ? (it.bugValue || L('被重刷打断', 'Disrupted')) : full);
+            return `<div class="space-y-1">
+              <div class="text-xs" style="color:var(--pb-muted)">${esc(it.label || '')}</div>
+              <div class="px-3 py-2 font-bold text-sm flex items-center justify-between" style="border:3px solid ${inBug ? '#FF7B72' : (inFix ? '#63D498' : '#120B10')}; background:var(--pb-stage); color:${inBug ? '#FFE1DF' : 'var(--pb-ink)'}">
+                <span>${esc(shown)}${act === 1 || inFix ? '▌' : ''}</span>
+                ${inBug ? pixelBugSVG(16) : (inFix ? '<span style="color:#63D498">✓</span>' : '')}
+              </div>
+            </div>`;
+          }
+          if (kind === 'metric' || kind === 'row') {
+            const isBad = inBug && (it.bugState === 'danger' || it.bugState === 'warn');
+            const shimmer = isFix && act === 2 && it.shimmerInFixAct2;
+            const val = shimmer ? `<span class="inline-block h-3" style="width:${barW}px; background:var(--pb-teal-hi)"></span>`
+              : inBug && it.bugValue !== undefined ? esc(it.bugValue)
+              : inFix && it.fixValue !== undefined ? esc(it.fixValue)
+              : esc(it.value || '');
+            const rowStyle = isBad && it.bugState === 'danger'
+              ? 'background:#C9362E; color:#FFFFFF; border:2px solid #120B10;'
+              : `border:2px solid var(--pb-outline); background:var(--pb-stage); opacity:${locked ? 0.35 : 1};`;
+            return `<div class="px-3 py-1.5 text-xs flex items-center justify-between gap-2" style="${rowStyle}">
+              <span class="font-bold flex items-center gap-1">${isBad && it.bugState === 'danger' ? pixelBugSVG(14) : ''} ${esc(it.label || '')}</span>
+              <span class="font-bold" style="${inFix && it.fixValue ? 'color:#63D498' : (isBad && it.bugState === 'warn' ? 'color:#F6C87A' : '')}">${locked ? '🔒' : val}</span>
+            </div>`;
+          }
+          // Default: input
+          if (it.bugState === 'missing') {
+            return `<div class="space-y-1">
+              <div class="text-xs" style="color:var(--pb-muted)">${esc(it.label || '')}</div>
+              ${act === 1 ? `<div class="px-3 py-2 text-xs" style="border:2px dashed var(--pb-border); color:var(--pb-muted)">${esc(it.act1Text || L('等待展开', 'Waiting'))}</div>`
+                : isFix ? `<div class="px-3 py-2 text-xs font-bold flex items-center justify-between ${enterAct2 ? 'px-slam' : ''}" style="border:2px solid #63D498; background:#1B4A38; color:#FFFFFF"><span>${esc(it.fixText || it.fixValue || L('已正常显示', 'Rendered'))}</span><span>✓</span></div>`
+                : `<div class="px-3 py-2.5 text-xs font-bold text-center flex items-center justify-center gap-1.5 ${enterAct2 ? 'px-slam' : ''}" style="border:3px dashed #FF7B72; background:#5A1E24; color:#FFE1DF">${pixelBugSVG(16)} <span>${esc(it.bugText || L('输入框没有显示', 'Missing input'))}</span></div>`}
+            </div>`;
+          }
+          const valShown = eff === 'dead-click' && act === 1 && t <= dur * 0.16 ? '' : (inFix && it.fixValue ? it.fixValue : (inBug && it.bugValue ? it.bugValue : (it.value || '')));
+          return `<div class="space-y-1">
+            <div class="text-xs" style="color:var(--pb-muted)">${esc(it.label || '')}</div>
+            <div class="px-3 py-1.5 text-xs sm:text-sm font-bold" style="border:${showDeadFixErr ? '3px solid #FF7B72' : '2px solid var(--pb-outline)'}; background:var(--pb-stage); opacity:${locked ? 0.35 : 1}">
+              ${esc(it.prefix || '')}${valShown ? esc(valShown) : '<span style="opacity:0.35">—</span>'}
+            </div>
+            ${showDeadFixErr && it.fixError ? `<div class="text-xs font-bold px-2 py-1" style="background:#C9362E; color:#FFFFFF">! ${esc(it.fixError)}</div>` : ''}
+            ${eff === 'dead-click' && !isFix && clicks > 0 && it.silentNote ? `<div class="text-xs font-bold" style="color:#FF7B72">${esc(it.silentNote)}</div>` : ''}
+          </div>`;
+        };
+
+        return {
+          caption,
+          html: wrapStage(`
+            ${compact ? '' : `<div class="hidden sm:flex flex-col items-center gap-1 shrink-0">
+              ${pixelUserSprite(mood, frame)}
+              <span class="px-2 py-0.5 px-pill text-[12px] font-bold" style="background:var(--pb-card); color:var(--pb-gold)">${esc(T.userTag)}</span>
+            </div>`}
+            ${crashed ? `
+              <div class="w-full max-w-sm p-5 text-center space-y-2 ${enterAct2 ? 'px-slam' : ''}" style="background:#FFFFFF; color:#24292F; border:3px solid #120B10; box-shadow:5px 5px 0 #120B10;">
+                <div class="flex justify-center">${pixelCrashFaceSVG(44)}</div>
+                <div class="text-sm font-bold" style="color:#CF222E">${esc(s.crashTitle || L('页面崩溃 · 白屏', 'Page Crashed · White Screen'))}</div>
+                <div class="text-xs" style="color:#57606A">${esc(s.crashSub || L('页面无法显示，用户无法操作', 'Page failed to render'))}</div>
+              </div>
+            ` : `
+              <div class="w-full max-w-sm px-box p-4 space-y-2.5 relative" style="${flash ? 'outline:3px solid #FF7B72; filter:brightness(1.18);' : ''}">
+                ${eff === 'crash' && inFix ? `<div class="absolute -top-3 -right-3 flex items-center gap-1 px-2 py-0.5 px-pill text-xs font-bold" style="background:#1F7A4D; color:#FFFFFF">${pixelShieldSVG(16)} ${esc(s.shieldLabel || L('显示正常', 'Safe'))}</div>` : ''}
+                <div class="flex items-center justify-between gap-2 text-xs border-b-2 pb-1.5" style="border-color:var(--pb-outline)">
+                  <span class="font-bold truncate" style="color:var(--pb-gold)">${esc(s.windowTitle || L('应用界面', 'App Screen'))}</span>
+                  ${headerBadge ? `<span class="px-1.5 py-0.5 text-[11px] font-bold shrink-0" style="background:${badgeBg}; color:${badgeFg}">${esc(headerBadge)}</span>` : ''}
+                </div>
+                <div class="space-y-2">${items.map(renderItem).join('')}</div>
+                ${s.rogueItem && inBug ? `
+                  <div class="p-2.5 space-y-1.5 ${enterAct2 ? 'px-slam' : ''}" style="background:#5A1E24; border:3px dashed #FF7B72;">
+                    <div class="flex items-center justify-between gap-2 text-xs font-bold" style="color:#FFE1DF">
+                      <span class="flex items-center gap-1.5">${pixelBugSVG(15)} ${esc(s.rogueItem.label || L('多出来的隐藏项', 'Unexpected Field'))}</span>
+                      <span class="px-1.5 py-0.5 text-[11px] font-bold shrink-0" style="background:#FF7B72; color:#120B10">${esc(s.rogueItem.tag || L('本应隐藏', 'Leaked'))}</span>
+                    </div>
+                    <div class="px-2 py-1 text-xs" style="background:#2A1318; border:2px solid #FF7B72; color:#FFF4E6">${esc(s.rogueItem.text || '')}</div>
+                  </div>` : ''}
+                ${locked ? `<div class="px-2.5 py-1.5 text-xs font-bold flex items-center gap-2" style="background:#5A1E24; border:2px solid #FF7B72; color:#FFE1DF">${pixelLockSVG(16)}<span>${esc(s.lockBanner || L('无加载提示 · 全页无法点击', 'Frozen screen'))}</span></div>` : ''}
+                ${eff === 'lock' && inFix && s.fixBanner ? `<div class="px-2.5 py-1.5 text-xs font-bold flex items-center gap-2" style="background:#1B4A38; border:2px solid #63D498; color:#FFFFFF">${pixelShieldSVG(16)}<span>${esc(s.fixBanner)}</span></div>` : ''}
+                ${eff === 'double-tap' ? `<div class="text-xs font-bold" style="color:${act === 3 ? '#63D498' : (act === 2 ? '#F6C87A' : '#FF7B72')}">${esc(act === 1 ? (s.errorBanner || '') : act === 2 ? (s.reloadingText || '') : (s.doneText || ''))}</div>` : ''}
+                ${(s.note || s.bugNote || s.fixNote) ? `<div class="text-xs" style="color:${inBug ? '#F6C87A' : 'var(--pb-muted)'}">${esc(inBug ? (s.bugNote || '') : (inFix ? (s.fixNote || '') : (s.note || '')))}</div>` : ''}
+                ${btn ? `
+                  <div class="flex items-center justify-between pt-1.5 border-t-2" style="border-color:var(--pb-outline)">
+                    <span class="text-xs" style="color:var(--pb-muted)">${esc(s.metaText || '')}</span>
+                    <div class="relative">
+                      ${eff === 'dead-click' && !isFix && clicks > 0 ? `<div class="absolute -top-9 right-0 flex items-center gap-1 px-2 py-0.5 px-pill whitespace-nowrap text-xs font-bold" style="background:#FF7B72; color:#120B10">${pixelBugSVG(14)} ${esc(btn.deadLabel || L('无反应', 'Ignored'))} ×${clicks}</div>` : ''}
+                      <span class="px-3.5 py-1 px-pill text-xs font-bold"
+                            style="background:${(inBug && btn.bugState === 'disabled') ? '#4A3844' : (eff === 'double-tap' && act === 1 && isFix ? '#E8A252' : (clicking ? 'var(--pb-amber)' : 'var(--pb-teal)'))}; color:${(inBug && btn.bugState === 'disabled') ? '#9E8796' : (eff === 'double-tap' && act === 1 && isFix ? '#120B10' : '#FAF0DC')}">
+                        ${esc(eff === 'double-tap' && act === 1 && isFix && btn.fixAct1Label ? btn.fixAct1Label : (inFix && btn.fixLabel ? btn.fixLabel : (btn.label || L('提交', 'Submit'))))}
+                      </span>
+                    </div>
+                  </div>` : ''}
+              </div>
+            `}
+          `, shake, overlays)
+        };
+      }
+
+      // ============================================================
+      // CANVAS 2: `flow` — Universal Backend / API / Concurrency / Auth Flow
+      // ============================================================
+      if (tpl === 'flow') {
+        const nodes = Array.isArray(s.nodes) && s.nodes.length >= 2 ? s.nodes.slice(0, 4) : [
+          { label: L('用户端', 'Client'), icon: 'user' },
+          { label: L('服务端', 'Service'), icon: 'server' },
+          { label: L('数据库', 'Database'), icon: 'db' }
+        ];
+        const stepList = (s.steps && (isFix ? s.steps.fix : s.steps.bug)) || [];
+        const maxTrackRows = Math.min(3, Math.max(1, (s.steps?.bug?.length || 0), (s.steps?.fix?.length || 0)));
+        const trackBoxMinH = maxTrackRows * 36 + Math.max(0, maxTrackRows - 1) * 4 + 16;
+        const visibleSteps = stepList.filter(st => (Number(st.act) || 1) <= act);
+        const activeSteps = stepList.filter(st => (Number(st.act) || 1) === act);
+        const actStart = act === 1 ? 0 : (act === 2 ? dur * 0.30 : dur * 0.67);
+        const actEnd = act === 1 ? dur * 0.30 : (act === 2 ? dur * 0.67 : dur);
+        const actProg = seg(t, actStart + 0.08, actEnd - 0.15);
+        const inBug = act >= 2 && !isFix;
+        const inFix = act >= 2 && isFix;
+
+        const caption = feat
+          ? pickFeatCap(act - 1, isFix ? L('改动后的新处理链路。', 'New processing flow after this change.') : L('改动前的处理链路。', 'Previous processing flow before this change.'))
+          : act === 1
+            ? pickCap(bugCaps, 0, L('请求正常进入处理链路。', 'Request enters the processing flow.'))
+            : isFix
+              ? pickCap(fixCaps, act === 3 ? 1 : 0, L('修复后链路按预期校验并完成处理。', 'After fix, the flow validates and completes safely.'))
+              : pickCap(bugCaps, act === 3 ? Math.max(2, bugCaps.length - 1) : 1, L('处理链路出现异常，导致数据错乱或泄露。', 'The flow fails, causing corruption or leak.'));
+
+        const nodePct = (idx) => {
+          const n = nodes.length;
+          return n <= 1 ? 50 : ((idx + 0.5) / n) * 100;
+        };
+
+        const tracksHTML = visibleSteps.slice(-3).map((st, idx) => {
+          const fromIdx = clamp(Number(st.from) || 0, 0, nodes.length - 1);
+          const toIdx = clamp(Number(st.to) || 1, 0, nodes.length - 1);
+          const x1 = nodePct(fromIdx), x2 = nodePct(toIdx);
+          const isCurrent = (Number(st.act) || 1) === act;
+          const p = isCurrent ? actProg : 1;
+          const kind = st.kind || 'normal';
+          const blockedStop = kind === 'blocked' ? Math.min(p, 0.55) : p;
+          const curX = lerp(x1, x2, blockedStop);
+          const leftPct = Math.min(x1, x2), widthPct = Math.max(8, Math.abs(x2 - x1));
+          const arrow = x2 >= x1 ? '▸' : '◂';
+          const lineCol = kind === 'danger' ? '#FF7B72' : (kind === 'safe' ? '#63D498' : (kind === 'blocked' ? '#4DD0C8' : '#F6C87A'));
+          const pillBg = kind === 'danger' ? '#C9362E' : (kind === 'safe' ? '#1F7A4D' : (kind === 'blocked' ? '#216B6B' : '#E8A252'));
+          const pillFg = kind === 'normal' ? '#120B10' : '#FFFFFF';
+          return `
+            <div class="relative h-9 w-full flex items-center" style="opacity:${isCurrent ? 1 : 0.72}">
+              <div style="position:absolute; left:${leftPct}%; width:${widthPct}%; height:3px; background:${lineCol}; opacity:0.65"></div>
+              <div class="px-2 py-0.5 px-pill text-[11px] font-bold whitespace-nowrap flex items-center gap-1"
+                   style="position:absolute; left:${curX}%; transform:translateX(-50%); background:${pillBg}; color:${pillFg}; z-index:${10 + idx}">
+                ${kind === 'danger' ? pixelBugSVG(12) : (kind === 'blocked' ? '🛡️' : '')}
+                <span>${esc(kind === 'blocked' && blockedStop >= 0.5 ? (st.blockLabel || st.label || L('已拦截', 'Blocked')) : (st.label || ''))} ${kind === 'blocked' && blockedStop >= 0.5 ? '' : arrow}</span>
+              </div>
+            </div>`;
+        }).join('');
+
+        return {
+          caption,
+          html: wrapStage(`
+            <div class="w-full max-w-xl flex flex-col gap-3">
+              <!-- SERVICE / ACTOR NODES -->
+              <div class="w-full grid gap-2.5" style="grid-template-columns: repeat(${nodes.length}, minmax(0, 1fr))">
+                ${nodes.map((nd) => {
+                  const isErr = !feat && inBug && (nd.bugState === 'error' || nd.bugState === 'danger' || nd.bugBadge || nd.bugValue);
+                  const isBefore = feat && inBug && (nd.bugBadge || nd.bugValue);
+                  const isOk = inFix && (nd.fixBadge || nd.fixValue);
+                  const boxBg = isErr ? '#5A1E24' : (isOk ? '#1B4A38' : (isBefore ? '#3B2C35' : 'var(--pb-panel)'));
+                  const val = inBug && nd.bugValue ? nd.bugValue : (inFix && nd.fixValue ? nd.fixValue : (nd.act1Value || ''));
+                  const badge = inBug && nd.bugBadge ? nd.bugBadge : (inFix && nd.fixBadge ? nd.fixBadge : '');
+                  return `
+                    <div class="px-box p-2.5 flex flex-col items-center text-center gap-1 relative" style="background:${boxBg}">
+                      ${pixelNodeIconSVG(nd.icon || 'server', 24)}
+                      <div class="text-xs font-bold leading-tight" style="color:${isErr ? '#FFE1DF' : 'var(--pb-gold)'}">${esc(nd.label || '')}</div>
+                      ${val ? `<div class="px-1.5 py-0.5 text-[11px] font-bold w-full truncate" style="background:var(--pb-stage); border:1px solid var(--pb-outline); color:${isErr ? '#FF8E84' : (isOk ? '#8CF2DF' : 'var(--pb-ink)')}">${esc(val)}</div>` : ''}
+                      ${badge ? `<div class="px-1.5 py-0.5 text-[10px] font-bold" style="background:${isErr ? '#C9362E' : (isBefore ? '#E8A252' : '#1F7A4D')}; color:${isBefore ? '#120B10' : '#FFFFFF'}">${esc(badge)}</div>` : ''}
+                    </div>`;
+                }).join('')}
+              </div>
+              <!-- ANIMATED MESSAGE TRACKS (fixed slot height across all 3 acts) -->
+              <div class="w-full px-box px-2 py-2 space-y-1 flex flex-col justify-center" style="background:var(--pb-stage); min-height:${trackBoxMinH}px">
+                ${tracksHTML || `<div class="text-center text-xs py-2" style="color:var(--pb-muted)">${esc(L('等待请求触发…', 'Waiting for trigger…'))}</div>`}
+              </div>
+            </div>
+          `, inBug && enterAct2)
+        };
+      }
+
+      // ============================================================
+      // CANVAS 3: `compare` — Universal Side-by-Side Entry / Role / Platform Matrix
+      // ============================================================
+      if (tpl === 'compare') {
+        const hit = act >= 2;
+        const items = Array.isArray(s.items) && s.items.length ? s.items.slice(0, 3) : [
+          { name: L('场景 A', 'Case A'), safeInBug: true, safeLabel: L('正常', 'OK'), safeSub: '' },
+          { name: L('场景 B', 'Case B'), safeInBug: false, failLabel: L('失败', 'Failed'), failSub: '' }
+        ];
+        const caption = feat
+          ? pickFeatCap(act - 1, isFix ? L('改动后的对比效果。', 'Updated behavior across cases.') : L('改动前的对比表现。', 'Previous behavior across cases.'))
+          : !hit
+            ? pickCap(bugCaps, 0, s.trigger || L('不同场景下执行同一操作。', 'Same action runs across sibling cases.'))
+            : isFix
+              ? pickCap(fixCaps, act === 3 ? 1 : 0, L('修复后所有场景都正常通过。', 'After fix, every case passes safely.'))
+              : pickCap(bugCaps, act === 3 ? Math.max(2, bugCaps.length - 1) : 1, L('部分场景正常，其他场景直接报错或异常。', 'One case works while sibling cases break.'));
+
+        return {
+          caption,
+          html: wrapStage(`
+            <div class="w-full max-w-lg flex flex-col items-center gap-3">
+              <div class="px-3 py-1 px-pill text-xs font-bold" style="background:${hit && !isFix && !feat ? '#C9362E' : '#E8A252'}; color:${hit && !isFix && !feat ? '#FFFFFF' : '#120B10'}">
+                ⚡ ${esc(s.trigger || L('同一操作', 'Same Action'))}
+              </div>
+              <div class="w-full grid gap-3" style="grid-template-columns: repeat(${items.length}, minmax(0, 1fr))">
+                ${items.map(k => {
+                  const safe = isFix || Boolean(k.safeInBug);
+                  const mutedBefore = feat && !safe;
+                  return `
+                    <div class="px-box p-3 flex flex-col items-center text-center gap-1.5" style="background:${!hit ? 'var(--pb-panel)' : (safe ? '#1B4A38' : (mutedBefore ? '#3B2C35' : '#5A1E24'))}">
+                      <div class="text-xs font-bold truncate w-full" style="color:var(--pb-gold)">${esc(k.name)}</div>
+                      <div class="py-1 flex flex-col items-center gap-1">
+                        ${!hit ? `<div class="text-xs" style="color:var(--pb-muted)">${esc(k.idleText || L('准备就绪', 'Ready'))}</div>`
+                          : safe ? `${pixelShieldSVG(24)}<div class="text-xs font-bold" style="color:#8CF2DF">${esc(k.safeLabel || L('正常', 'OK'))}</div><div class="text-[12px]" style="color:#E7F5EE">${esc(k.safeSub || '')}</div>`
+                          : mutedBefore ? `<div class="text-xs font-bold" style="color:#F6C87A">${esc(k.failLabel || L('旧逻辑', 'Previous'))}</div><div class="text-[12px]" style="color:var(--pb-muted)">${esc(k.failSub || '')}</div>`
+                          : `${pixelCrashFaceSVG(26)}<div class="text-xs font-bold" style="color:#FFE1DF">${esc(k.failLabel || L('异常失败', 'Failed'))}</div><div class="text-[12px]" style="color:#FFF4E6">${esc(k.failSub || '')}</div>`}
+                      </div>
+                    </div>`;
+                }).join('')}
+              </div>
+            </div>
+          `, hit && !isFix && enterAct2)
+        };
+      }
+
+      // ============================================================
+      // CANVAS 4: `data-diff` — Universal State / Config / List / Calculation Mutation
+      // ============================================================
+      if (tpl === 'data-diff') {
+        const changed = act >= 2;
+        const inBug = changed && !isFix;
+        const inFix = changed && isFix;
+        const rows = Array.isArray(s.rows) && s.rows.length ? s.rows.slice(0, 5) : [
+          { key: L('配置项', 'Field'), before: 'A', bug: 'B (异常)', fix: 'A ✓', status: 'danger' }
+        ];
+        const caption = feat
+          ? pickFeatCap(act - 1, isFix ? L('改动后的最新状态与字段变化。', 'Updated state and fields after this change.') : L('改动前的原始状态。', 'Original state before this change.'))
+          : !changed
+            ? pickCap(bugCaps, 0, L('查看操作前的原始状态。', 'Initial state before the operation.'))
+            : isFix
+              ? pickCap(fixCaps, act === 3 ? 1 : 0, L('修复后数据与状态保持准确。', 'After fix, state stays accurate.'))
+              : pickCap(bugCaps, act === 3 ? Math.max(2, bugCaps.length - 1) : 1, L('操作后部分关键数据被改错或丢失。', 'Key data is corrupted or dropped after the operation.'));
+
+        return {
+          caption,
+          html: wrapStage(`
+            <div class="w-full max-w-md px-box p-4 space-y-2.5">
+              <div class="flex items-center justify-between gap-2 text-xs border-b-2 pb-1.5" style="border-color:var(--pb-outline)">
+                <span class="font-bold truncate" style="color:var(--pb-gold)">${esc(s.title || L('状态与数据变化', 'State & Data'))}</span>
+                <span class="px-2 py-0.5 text-[11px] font-bold shrink-0" style="background:${inBug ? (feat ? '#E8A252' : '#C9362E') : (inFix ? '#1F7A4D' : 'var(--pb-card)')}; color:${inBug && feat ? '#120B10' : (changed ? '#FFFFFF' : 'var(--pb-muted)')}">
+                  ${esc(inBug ? (s.bugBadge || (feat ? L('改动前', 'Before') : L('数据异常', 'Corrupted'))) : (inFix ? (s.fixBadge || (feat ? L('改动后', 'After') : L('数据正确', 'Intact'))) : (s.badge || L('操作前', 'Before'))))}
+                </span>
+              </div>
+              <div class="space-y-1.5">
+                ${rows.map(r => {
+                  const bad = !feat && inBug && r.status !== 'same';
+                  const beforeChg = feat && inBug && r.status !== 'same';
+                  const ok = inFix && r.status !== 'same';
+                  const bg = bad ? '#5A1E24' : (ok ? '#1B4A38' : (beforeChg ? '#3B2C35' : 'var(--pb-stage)'));
+                  const bd = bad ? '2px solid #FF7B72' : (ok ? '2px solid #63D498' : (beforeChg ? '2px solid #E8A252' : '2px solid var(--pb-outline)'));
+                  const val = !changed ? r.before : (inBug ? (r.bug ?? r.before) : (r.fix ?? r.before));
+                  return `
+                    <div class="px-3 py-1.5 text-xs flex items-center justify-between gap-2 ${(bad || ok) && enterAct2 ? 'px-slam' : ''}" style="background:${bg}; border:${bd}">
+                      <span class="font-bold flex items-center gap-1.5" style="color:${bad ? '#FFE1DF' : 'var(--pb-muted)'}">${bad ? pixelBugSVG(14) : ''} ${esc(r.key)}</span>
+                      <span class="font-bold text-right" style="color:${bad ? '#FFF4E6' : (ok ? '#8CF2DF' : 'var(--pb-ink)')}">
+                        ${(bad || (feat && ok)) && r.before !== val ? `<span class="line-through opacity-65 mr-1.5">${esc(r.before)}</span>▸ ` : ''}${esc(val)}
+                      </span>
+                    </div>`;
+                }).join('')}
+              </div>
+            </div>
+          `, inBug && enterAct2)
+        };
+      }
+
+      // ============================================================
+      // ESCAPE HATCH: `custom` — Sanitized 3-Act Native Pixel SVG/HTML
+      // ============================================================
+      const actBucket = (s.acts && (isFix ? (s.acts.fix || s.acts.bug) : s.acts.bug)) || [];
+      const arr = Array.isArray(actBucket) ? actBucket : [String(actBucket || '')];
+      const rawFragment = arr[Math.min(act - 1, Math.max(0, arr.length - 1))] || '';
+      const safeFragment = sanitizeCustomHTML(rawFragment);
+      const customCaption = feat
+        ? pickFeatCap(act - 1, isFix ? L('新特性表现。', 'New behavior.') : L('改动前表现。', 'Previous behavior.'))
+        : act === 1
+          ? pickCap(bugCaps, 0, L('初始场景。', 'Initial scene.'))
+          : isFix
+            ? pickCap(fixCaps, act === 3 ? 1 : 0, L('修复后的表现。', 'Behavior after fix.'))
+            : pickCap(bugCaps, act === 3 ? Math.max(2, bugCaps.length - 1) : 1, L('问题复现。', 'Issue reproduced.'));
+
+      return {
+        caption: customCaption,
+        html: wrapStage(`
+          <div class="w-full max-w-lg flex items-center justify-center">
+            ${safeFragment || `<div class="px-box p-4 text-xs" style="color:var(--pb-muted)">${esc(L('（空场景）', '(Empty scene)'))}</div>`}
+          </div>
+        `, act >= 2 && !isFix && enterAct2)
+      };
+    }
+
+    // ===== SIMULTANEOUS DUAL-TRACK COMPARE VIEW =====
+    function renderSplitScene(reel, rawT, pinnedAct = null) {
+      const dur = Number(reel.duration) || 7.2;
+      const t = stepT(rawT, 9);
+      const act = t < dur * 0.30 ? 1 : (t < dur * 0.67 ? 2 : 3);
+      const feat = isFeatureLike(reel);
+      const { tpl } = normalizeReelToV3(reel);
+      const isStacked = tpl === 'flow' || tpl === 'compare';
+      const paneA = renderUniversalScene(reel, rawT, 'bug', true, pinnedAct);
+      const paneB = renderUniversalScene(reel, rawT, 'fix', true, pinnedAct);
+
+      const labelA = feat ? T.modeBefore : T.modeBug;
+      const labelB = feat ? T.modeAfter : T.modeFix;
+      const hdrBgA = feat ? '#E8A252' : '#C9362E';
+      const hdrFgA = feat ? '#120B10' : '#FFFFFF';
+      const hdrBgB = feat ? '#1B5E5B' : '#2B8A5B';
+      const hdrFgB = '#FFFFFF';
+      const borderA = feat ? '#E8A252' : '#F06458';
+      const borderB = feat ? '#4DD0C8' : '#63D498';
+
+      return {
+        caption: '',
+        html: `
+          <div class="w-full flex-1 flex flex-col justify-between px-2.5 sm:px-3 pt-1 pb-2.5 sm:pb-3 gap-2">
+            <div class="flex-1 min-h-0 grid ${isStacked ? 'grid-cols-1 grid-rows-2' : 'grid-cols-1 md:grid-cols-2'} gap-2.5">
+              <div class="flex flex-col min-h-0 overflow-hidden" style="background:var(--pb-stage); border:2px solid ${borderA}; box-shadow:3px 3px 0 #120B10">
+                <div class="px-2.5 py-1 text-[11px] font-bold flex items-center justify-between shrink-0" style="background:${hdrBgA}; color:${hdrFgA}">
+                  <span>${esc(labelA)}</span>
+                </div>
+                <div class="flex-1 flex flex-col min-h-0 px-stage-bg">${paneA.html}</div>
+                <div class="px-2.5 py-1.5 text-[11px] font-bold leading-snug border-t-2 shrink-0 min-h-[44px] flex items-center" style="background:#22161E; color:#F8E7C8; border-color:#120B10">${esc(paneA.caption)}</div>
+              </div>
+              <div class="flex flex-col min-h-0 overflow-hidden" style="background:var(--pb-stage); border:2px solid ${borderB}; box-shadow:3px 3px 0 #120B10">
+                <div class="px-2.5 py-1 text-[11px] font-bold flex items-center justify-between shrink-0" style="background:${hdrBgB}; color:${hdrFgB}">
+                  <span>${esc(labelB)}</span>
+                </div>
+                <div class="flex-1 flex flex-col min-h-0 px-stage-bg">${paneB.html}</div>
+                <div class="px-2.5 py-1.5 text-[11px] font-bold leading-snug border-t-2 shrink-0 min-h-[44px] flex items-center" style="background:#172A26; color:#E7F5EE; border-color:#120B10">${esc(paneB.caption)}</div>
+              </div>
+            </div>
+          </div>`
+      };
+    }
+
+    // ===== STATE =====
+    const state = {
+      activeSlideIdx: 0,
+      filter: 'all',
+      slideMap: [],
+      playing: true,
+      speed: 1,
+      modeByReel: {},
+      timeByReel: {},
+      pinnedActByReel: {},
+      lastHtmlByReel: {},
+      lastActBarKeyByReel: {},
+      lastCapByReel: {},
+      verdicts: {},
+      customComments: {},
+      peekingReel: null,
+      lastTs: null,
+      autoAdvanceTimer: null,
+      observer: null
+    };
+    REELS.forEach(r => {
+      state.modeByReel[r.id] = r.singleTrack ? 'fix' : 'split';
+      state.timeByReel[r.id] = 0;
+    });
+
+    function getLinkedBugs(rid) {
+      return REELS.filter(x => !isFeatureLike(x) && x.relatedTo === rid);
+    }
+    function getParentReel(r) {
+      return r && r.relatedTo ? REELS.find(x => x.id === r.relatedTo) || null : null;
+    }
+    function jumpToReelById(rid) {
+      let sIdx = state.slideMap.findIndex(s => s.type === 'reel' && s.reel.id === rid);
+      if (sIdx < 0 && state.filter !== 'all') {
+        state.filter = 'all';
+        buildFeed();
+        sIdx = state.slideMap.findIndex(s => s.type === 'reel' && s.reel.id === rid);
+      }
+      if (sIdx >= 0) { SFX.click(); scrollToSlide(sIdx); }
+    }
+    function computeProdHp() {
+      const bugs = REELS.filter(r => !isFeatureLike(r));
+      if (!bugs.length) return null;
+      let penalty = 0;
+      bugs.forEach(b => {
+        if (state.verdicts[b.id] === 'accept') return; // intercepted before merge!
+        penalty += b.severity === 'critical' ? 25 : (b.severity === 'warning' ? 12 : 5);
+      });
+      return clamp(100 - penalty, 10, 100);
+    }
+    function computeVerdict() {
+      const actionable = getActionableForMR();
+      const hasCriticalOrQuestion = actionable.some(r => isFeatureLike(r) || r.severity === 'critical');
+      const allReviewed = REELS.length > 0 && REELS.every(r => Boolean(state.verdicts[r.id]));
+      if (hasCriticalOrQuestion) return { label: T.verdictRequest, fg: '#B53B34', bg: '#FFEBE9' };
+      if (actionable.length > 0) return { label: T.verdictComment, fg: '#9A5B13', bg: '#FFF4DC' };
+      if (allReviewed) return { label: T.verdictApprove, fg: '#1E6B45', bg: '#E6FFEC' };
+      return { label: `${T.verdictPending} (${Object.keys(state.verdicts).length}/${REELS.length})`, fg: '#6A4D43', bg: '#EFE0C4' };
+    }
+
+    function levelColor(r) {
+      const k = reelKind(r);
+      if (k === 'feature') return '#4DD0C8';
+      if (k === 'change') return '#E8A252';
+      return r.severity === 'critical' ? '#F06458' : (r.severity === 'info' ? '#4DD0C8' : '#F6C87A');
+    }
+    function levelLabel(r) {
+      if (r.level) return r.level;
+      const k = reelKind(r);
+      if (k === 'feature') return T.levelFeature;
+      if (k === 'change') return T.levelChange;
+      return r.severity === 'critical' ? T.levelCritical : (r.severity === 'info' ? T.levelInfo : T.levelWarn);
+    }
+    function kindPillLabel(r) {
+      const k = reelKind(r);
+      return k === 'feature' ? T.featureBadge : (k === 'change' ? T.changeBadge : T.bugBadge);
+    }
+    function getFilteredReels() {
+      if (state.filter === 'changes') return REELS.filter(isFeatureLike);
+      if (state.filter === 'bugs') return REELS.filter(r => !isFeatureLike(r));
+      return REELS;
+    }
+    function getActionableForMR() {
+      return REELS.filter(r => isFeatureLike(r) ? state.verdicts[r.id] === 'question' : state.verdicts[r.id] === 'accept');
+    }
+    function getActiveReel() {
+      const entry = state.slideMap[state.activeSlideIdx];
+      return entry && entry.type === 'reel' ? entry.reel : null;
+    }
+    function getCommentBody(r) {
+      const custom = state.customComments[r.id];
+      if (typeof custom === 'string' && custom.trim()) return custom.trim();
+      const head = r.detailHeadline || r.fixHeadline || '';
+      const detail = r.detailBody || r.fixBody || '';
+      return r.commentBody || `${r.title}\n\n${r.userImpact || r.desc}${head ? `\n\n${head}: ${detail}` : ''}`;
+    }
+    function shellSingleQuote(str) { return "'" + String(str ?? '').replace(/'/g, "'\\''") + "'"; }
+
+    function buildMrAgentPrompt(items) {
+      if (!items.length) return T.needAdopt;
+      const lines = [T.promptMrHeader];
+      if (MR_CTX?.url) lines.push(`MR URL: ${MR_CTX.url}`);
+      if (MR_CTX?.repo && MR_CTX?.number) lines.push(`Repo: ${MR_CTX.repo} #${MR_CTX.number}`);
+      if (MR_CTX?.baseCommit && MR_CTX?.headCommit) lines.push(`Commits: ${MR_CTX.baseCommit} -> ${MR_CTX.headCommit}`);
+      lines.push('');
+      items.forEach((r, i) => {
+        const loc = r.location ? `${r.location.path}${r.location.startLine ? `:${r.location.startLine}${r.location.endLine && r.location.endLine !== r.location.startLine ? '-' + r.location.endLine : ''}` : ''}` : (r.fixEffort || 'general');
+        const body = getCommentBody(r);
+        lines.push(`${i + 1}. [${T.promptFile}: ${loc}]`, `   ${T.promptComment}: ${body}`);
+      });
+      return lines.join('\n');
+    }
+
+    function buildMrCliScript(items) {
+      if (!items.length) return `# ${T.needAdopt}`;
+      const plat = (MR_CTX?.platform || 'generic').toLowerCase();
+      const repo = MR_CTX?.repo || '<owner/repo>';
+      const num = MR_CTX?.number || '<number>';
+      return items.map((r) => {
+        const body = getCommentBody(r);
+        const loc = r.location || {};
+        if (plat === 'github') {
+          return (loc.path && loc.startLine && MR_CTX?.headCommit)
+            ? `gh api repos/${repo}/pulls/${num}/comments \\\n  -f body=${shellSingleQuote(body)} \\\n  -f commit_id=${MR_CTX.headCommit} \\\n  -f path=${shellSingleQuote(loc.path)} \\\n  -F line=${loc.endLine || loc.startLine} -f side=RIGHT`
+            : `gh pr comment ${num} -R ${shellSingleQuote(repo)} --body ${shellSingleQuote(body)}`;
+        }
+        if (plat === 'gitlab') {
+          const hdr = loc.path ? `**${loc.path}${loc.startLine ? ':' + loc.startLine : ''}**\n\n` : '';
+          return `glab mr note ${num} -R ${shellSingleQuote(repo)} -m ${shellSingleQuote(hdr + body)}`;
+        }
+        return `${loc.path ? `### ${loc.path}${loc.startLine ? ':' + loc.startLine : ''}\n` : ''}${body}`;
+      }).join('\n\n');
+    }
+
+    function buildAiFixPrompt(items) {
+      if (!items.length) return T.needAdopt;
+      const lines = [T.promptFixHeader];
+      if (MR_CTX?.url) lines.push(`MR: ${MR_CTX.url}`);
+      items.forEach((r, i) => {
+        const custom = state.customComments[r.id];
+        const head = r.detailHeadline || r.fixHeadline || '';
+        const detail = r.detailBody || r.fixBody || '';
+        const loc = r.location?.path ? ` (${r.location.path}${r.location.startLine ? ':' + r.location.startLine : ''})` : '';
+        lines.push(`${i + 1}. ${custom && custom.trim() ? `${r.title}${loc} — ${custom.trim()}` : (r.aiPrompt || (r.title + ' — ' + head + ': ' + detail))}`);
+      });
+      return lines.join('\n');
+    }
+
+    // ===== BUILD APP & FEED =====
+    function renderOverviewSlide(slideIdx, firstReelIdx, firstBugIdx) {
+      const featCount = REELS.filter(r => reelKind(r) === 'feature').length;
+      const chgCount = REELS.filter(r => reelKind(r) === 'change').length;
+      const bugCount = REELS.filter(r => reelKind(r) === 'bug').length;
+      const scope = Array.isArray(OVERVIEW?.scope) ? OVERVIEW.scope : [];
+      const sideEffects = Array.isArray(OVERVIEW?.sideEffects) ? OVERVIEW.sideEffects : [];
+      const hasMrUrl = Boolean(MR_CTX && MR_CTX.url);
+
+      const deckCards = REELS.map((r, i) => {
+        const col = levelColor(r);
+        const linked = isFeatureLike(r) ? getLinkedBugs(r.id) : [];
+        const parent = !isFeatureLike(r) ? getParentReel(r) : null;
+        return `
+          <button class="deck-card p-2.5 text-left flex flex-col justify-between gap-1.5" data-jump-id="${esc(r.id)}">
+            <div class="space-y-1">
+              <div class="h-1.5 w-full" style="background:${col}"></div>
+              <div class="flex items-center justify-between gap-1 text-[11px] font-bold">
+                <span style="color:${col}">${esc(kindPillLabel(r))}</span>
+                <span id="deck-st-${esc(r.id)}" style="color:var(--pb-muted)">#${String(i + 1).padStart(2, '0')}</span>
+              </div>
+              <div class="text-xs font-bold leading-snug line-clamp-2" style="color:var(--pb-ink)">${esc(r.title)}</div>
+            </div>
+            ${linked.length
+              ? `<div class="text-[11px] font-bold" style="color:#FF8E84">${esc(T.linkBugsPrefix)}${linked.length}</div>`
+              : parent
+                ? `<div class="text-[11px] truncate" style="color:var(--pb-teal-hi)">${esc(T.linkParentPrefix)}${esc(parent.level || parent.title)}</div>`
+                : `<div class="text-[11px]" style="color:var(--pb-muted)">${esc(r.tags || '')}</div>`}
+          </button>`;
+      }).join('');
+
+      return `
+        <section class="reel-slide flex items-center justify-center px-3 sm:px-6 py-4 sm:py-5" data-slide-idx="${slideIdx}" role="article">
+          <div class="w-full max-w-5xl px-box p-4 sm:p-6 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 pb-2.5" style="border-color: var(--pb-outline)">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 px-pill text-xs font-bold" style="background: var(--pb-teal); color: #FAF0DC">${esc(T.overviewEyebrow)}</span>
+                ${featCount ? `<span class="px-2 py-0.5 px-pill text-xs font-bold" style="background:#1B5E5B; color:#FFFFFF">${esc(T.featureBadge)} ×${featCount}</span>` : ''}
+                ${chgCount ? `<span class="px-2 py-0.5 px-pill text-xs font-bold" style="background:#E8A252; color:#120B10">${esc(T.changeBadge)} ×${chgCount}</span>` : ''}
+                <span class="px-2 py-0.5 px-pill text-xs font-bold" style="background:${bugCount ? '#C9362E' : '#2B8A5B'}; color:#FFFFFF">${esc(T.bugBadge)} ×${bugCount}</span>
+              </div>
+              ${hasMrUrl ? `<a href="${esc(MR_CTX.url)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-0.5 px-pill text-xs font-bold no-underline" style="background: var(--pb-card); color: var(--pb-teal-hi)">${esc(T.openMrBtn)}</a>` : ''}
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <h1 class="text-lg sm:text-xl font-bold leading-snug" style="color: var(--pb-gold)">${esc(PAYLOAD?.meta?.title || '')}</h1>
+                ${PAYLOAD?.meta?.subtitle ? `<span class="text-xs font-mono" style="color: var(--pb-muted)">${esc(PAYLOAD.meta.subtitle)}</span>` : ''}
+              </div>
+              ${OVERVIEW?.summary ? `<p class="text-xs sm:text-sm leading-relaxed" style="color: var(--pb-ink)">${esc(OVERVIEW.summary)}</p>` : ''}
+              ${scope.length ? `<div class="flex flex-wrap items-center gap-1.5 pt-1"><span class="text-[11px] font-bold" style="color:var(--pb-muted)">${esc(T.overviewScope)}:</span>${scope.map(sc => `<span class="px-2 py-0.5 px-pill text-[11px] font-bold" style="background: var(--pb-stage); color: var(--pb-ink)">${esc(sc)}</span>`).join('')}</div>` : ''}
+            </div>
+
+            ${REELS.length ? `
+              <div class="space-y-2">
+                <div class="text-xs font-bold" style="color: var(--pb-muted)">${esc(T.overviewDeckTitle)}</div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">${deckCards}</div>
+              </div>` : ''}
+
+            ${sideEffects.length ? `
+              <div class="p-3 space-y-1 text-xs" style="background: #241928; border: 2px solid #8E6BA8">
+                <div class="font-bold" style="color: #D8B4FE">${esc(T.overviewSideEffects)}</div>
+                <ul class="space-y-0.5 pl-4 list-disc" style="color: var(--pb-ink)">
+                  ${sideEffects.map(se => `<li>${esc(se)}</li>`).join('')}
+                </ul>
+              </div>` : ''}
+
+            <div class="pt-2.5 border-t-2 flex flex-wrap items-center justify-between gap-3" style="border-color: var(--pb-outline)">
+              <button class="px-4 py-2 px-btn text-sm font-bold" style="background: var(--pb-teal); color: #FAF0DC" data-nav="${firstReelIdx}">${esc(T.overviewStart)}</button>
+              ${firstBugIdx >= 0 && firstBugIdx !== firstReelIdx ? `<button class="px-4 py-2 px-btn text-xs sm:text-sm font-bold" style="background: var(--pb-card); color: var(--pb-coral)" data-nav="${firstBugIdx}">${esc(T.overviewJumpBugs)} (${bugCount}) →</button>` : ''}
+            </div>
+          </div>
+        </section>`;
+    }
+
+    function renderReelSlide(r, slideIdx, visibleIdx, totalVisible) {
+      const numStr = String(visibleIdx + 1).padStart(2, '0');
+      const totStr = String(totalVisible).padStart(2, '0');
+      const dur = Number(r.duration) || 7.2;
+      const feat = isFeatureLike(r);
+      const kind = reelKind(r);
+      const lvCol = levelColor(r);
+      const mode = state.modeByReel[r.id] || (r.singleTrack ? 'fix' : 'split');
+      const verBadge = feat
+        ? ''
+        : r.verified
+          ? `<span class="px-1.5 py-0.5 px-pill text-[12px] font-bold" style="background:#2B8A5B; color:#FAF0DC">${esc(T.verifiedBadge)}</span>`
+          : `<span class="px-1.5 py-0.5 px-pill text-[12px] font-bold" style="background:var(--pb-card); color:var(--pb-muted)">${esc(T.staticBadge)}</span>`;
+      const locStr = r.location?.path ? `${r.location.path}${r.location.startLine ? ':' + r.location.startLine + (r.location.endLine && r.location.endLine !== r.location.startLine ? '-' + r.location.endLine : '') : ''}` : '';
+      const calloutTitle = kind === 'feature' ? T.featureTag : (kind === 'change' ? T.changeTag : T.impactTag);
+      const recipeTitle = feat ? T.featureRecipe : T.fixRecipe;
+      const detailHeadline = r.detailHeadline || r.fixHeadline || '';
+      const detailBody = r.detailBody || r.fixBody || '';
+      const diffLabel = feat ? T.expandChangeDiff : T.expandDiff;
+
+      const modeControls = r.singleTrack
+        ? `<span class="px-2.5 py-1 px-pill text-xs font-bold whitespace-nowrap" style="background:#1B5E5B; color:#FFFFFF">${esc(T.modeFeatureOnly)}</span>`
+        : feat
+          ? `<button class="px-2 py-1 px-pill text-xs font-bold whitespace-nowrap" data-mode-btn="${esc(r.id)}" data-mode="split" style="background:${mode === 'split' ? 'var(--pb-gold)' : 'var(--pb-card)'}; color:${mode === 'split' ? '#120B10' : 'var(--pb-muted)'}">${esc(T.modeSplit)}</button>
+             <button class="px-2 py-1 px-pill text-xs font-bold whitespace-nowrap" data-mode-btn="${esc(r.id)}" data-mode="bug" style="background:${mode === 'bug' ? '#E8A252' : 'var(--pb-card)'}; color:${mode === 'bug' ? '#120B10' : 'var(--pb-muted)'}">${esc(T.modeBefore)}</button>
+             <button class="px-2 py-1 px-pill text-xs font-bold whitespace-nowrap" data-mode-btn="${esc(r.id)}" data-mode="fix" style="background:${mode === 'fix' ? '#1B5E5B' : 'var(--pb-card)'}; color:${mode === 'fix' ? '#FFFFFF' : 'var(--pb-muted)'}">${esc(T.modeAfter)}</button>`
+          : `<button class="px-2 py-1 px-pill text-xs font-bold whitespace-nowrap" data-mode-btn="${esc(r.id)}" data-mode="split" style="background:${mode === 'split' ? 'var(--pb-gold)' : 'var(--pb-card)'}; color:${mode === 'split' ? '#120B10' : 'var(--pb-muted)'}">${esc(T.modeSplit)}</button>
+             <button class="px-2 py-1 px-pill text-xs font-bold whitespace-nowrap" data-mode-btn="${esc(r.id)}" data-mode="bug" style="background:${mode === 'bug' ? '#F06458' : 'var(--pb-card)'}; color:${mode === 'bug' ? '#120B10' : 'var(--pb-muted)'}">${esc(T.modeBug)}</button>
+             <button class="px-2 py-1 px-pill text-xs font-bold whitespace-nowrap" data-mode-btn="${esc(r.id)}" data-mode="fix" style="background:${mode === 'fix' ? '#2B8A5B' : 'var(--pb-card)'}; color:${mode === 'fix' ? '#FAF0DC' : 'var(--pb-muted)'}">${esc(T.modeFix)}</button>`;
+
+      const v = state.verdicts[r.id];
+      const pillInfo = v === 'accept' ? { text: T.adopted, bg: '#2B8A5B', fg: '#FAF0DC' }
+        : v === 'discard' ? { text: T.skipped, bg: '#5E4352', fg: '#F8E7C8' }
+        : v === 'confirm' ? { text: T.confirmed, bg: '#1B5E5B', fg: '#FFFFFF' }
+        : v === 'question' ? { text: T.questioned, bg: '#C9362E', fg: '#FFFFFF' }
+        : { text: T.pending, bg: 'var(--pb-card)', fg: 'var(--pb-muted)' };
+
+      const leftAction = feat ? 'question' : 'discard';
+      const rightAction = feat ? 'confirm' : 'accept';
+      const leftBtnText = feat ? T.btnQuestion : T.btnDiscard;
+      const rightBtnText = feat ? T.btnConfirm : T.btnAdopt;
+      const leftBtnBg = feat ? '#5A1E24' : 'var(--pb-card)';
+      const leftBtnFg = feat ? '#FFE1DF' : 'var(--pb-ink)';
+      const rightBtnBg = feat ? '#1B5E5B' : '#2B8A5B';
+      const linkedBugs = feat ? getLinkedBugs(r.id) : [];
+      const parentReel = !feat ? getParentReel(r) : null;
+      const linkChip = linkedBugs.length
+        ? `<button class="px-2 py-0.5 px-pill text-[11px] font-bold" style="background:#5A1E24; color:#FFE1DF" data-jump-id="${esc(linkedBugs[0].id)}">${esc(T.linkBugsPrefix)}${linkedBugs.length} →</button>`
+        : parentReel
+          ? `<button class="px-2 py-0.5 px-pill text-[11px] font-bold max-w-full truncate" style="background:var(--pb-card); color:var(--pb-teal-hi)" data-jump-id="${esc(parentReel.id)}">${esc(T.linkParentPrefix)}${esc(parentReel.level || parentReel.title)}</button>`
+          : '';
+
+      return `
+        <section class="reel-slide flex items-center justify-center px-3 sm:px-6 py-4 sm:py-5" data-slide-idx="${slideIdx}" role="article">
+          <div class="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-stretch">
+
+            <!-- LEFT: 3-ACT PIXEL SHORT-VIDEO STAGE (7 cols) -->
+            <div class="lg:col-span-7 flex flex-col px-box overflow-hidden">
+              <div class="px-3.5 pt-3 pb-2.5 space-y-2 border-b-2" style="border-color: var(--pb-outline)">
+                <div class="flex items-center gap-1.5">
+                  ${Array.from({ length: totalVisible }).map((_, j) => `<div class="h-2 flex-1" style="background:var(--pb-stage); border:2px solid var(--pb-outline);"><div id="seg-${esc(r.id)}-${j}" class="h-full" style="width:${j < visibleIdx ? '100%' : '0%'}; background:${j === visibleIdx ? 'var(--pb-teal-hi)' : 'var(--pb-gold)'}; opacity:${j < visibleIdx ? 0.5 : 1}"></div></div>`).join('')}
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="px-2 py-0.5 px-pill font-bold" style="background:${lvCol}; color:#120B10">${esc(levelLabel(r))}</span>
+                    ${verBadge}
+                    ${r.tags ? `<span style="color:var(--pb-muted)">${esc(r.tags)}</span>` : ''}
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">${modeControls}</div>
+                </div>
+              </div>
+
+              <div id="stage-wrap-${esc(r.id)}" class="relative flex-1 min-h-[360px] sm:min-h-[400px] px-stage-bg cursor-pointer overflow-hidden flex flex-col" data-stage-click="${esc(r.id)}">
+                <div id="actbar-${esc(r.id)}" class="shrink-0 px-3 pt-2.5 pb-1 z-25" data-actbar="${esc(r.id)}"></div>
+                <div id="stage-${esc(r.id)}" class="w-full flex-1 flex flex-col min-h-0"></div>
+                <div id="pause-${esc(r.id)}" class="hidden absolute inset-0 flex items-center justify-center pointer-events-none z-30" style="background: rgba(18,11,16,0.45)">
+                  <div class="px-4 py-2 px-box text-sm font-bold" style="color: var(--pb-gold)">${esc(T.paused)}</div>
+                </div>
+                <div id="stamp-${esc(r.id)}" class="${v ? '' : 'hidden'} absolute top-12 left-3 z-35 pointer-events-none">
+                  ${v ? `<div class="px-stamp px-3 py-1.5 px-box text-xs sm:text-sm font-bold" style="background:${pillInfo.bg}; color:${pillInfo.fg}">${esc(v === 'accept' ? T.stampAdopt : v === 'discard' ? T.stampSkip : v === 'confirm' ? T.stampConfirm : T.stampQuestion)}</div>` : ''}
+                </div>
+                <div id="cap-wrap-${esc(r.id)}" class="${mode === 'split' ? 'hidden' : ''} absolute bottom-2.5 inset-x-3 z-20 pointer-events-none">
+                  <div id="cap-${esc(r.id)}" class="rpg-dialogue px-3.5 py-2 text-xs sm:text-sm font-bold leading-snug"></div>
+                </div>
+              </div>
+
+              <div class="px-3.5 py-2.5 border-t-2 flex items-center gap-2.5 text-xs" style="border-color: var(--pb-outline); background: var(--pb-panel)">
+                <button class="px-2.5 py-1 px-pill font-bold" style="background:var(--pb-card); color:var(--pb-gold)" data-play="${esc(r.id)}">⏸</button>
+                <div class="flex-1 h-4 flex items-center cursor-pointer" data-scrub="${esc(r.id)}">
+                  <div class="w-full h-2.5" style="background:var(--pb-stage); border:2px solid var(--pb-outline)">
+                    <div id="bar-${esc(r.id)}" class="h-full" style="width:0%; background:var(--pb-gold)"></div>
+                  </div>
+                </div>
+                <span id="time-${esc(r.id)}" class="font-bold tabular-nums w-16 text-right" style="color:var(--pb-muted)">0.0/${dur.toFixed(1)}s</span>
+                <button class="px-2 py-0.5 px-pill font-bold" style="background:var(--pb-card); color:var(--pb-ink)" data-speed="${esc(r.id)}">${state.speed}x</button>
+              </div>
+            </div>
+
+            <!-- RIGHT: CAPABILITY OR IMPACT + DETAILS + TRIAGE (5 cols) -->
+            <div class="lg:col-span-5 flex flex-col justify-between px-box p-4 sm:p-5 space-y-3.5">
+              <div class="space-y-3">
+                <div class="space-y-1">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="font-bold" style="color: var(--pb-teal-hi)">${esc(T.clipPrefix)} ${numStr} / ${totStr}${T.clipSuffix ? ' ' + esc(T.clipSuffix) : ''}</span>
+                    <span id="pill-${esc(r.id)}" class="px-2 py-0.5 px-pill font-bold" style="background:${pillInfo.bg}; color:${pillInfo.fg}">${esc(pillInfo.text)}</span>
+                  </div>
+                  <h2 class="text-base sm:text-lg font-bold leading-snug">${esc(r.title)}</h2>
+                  ${linkChip ? `<div class="pt-0.5">${linkChip}</div>` : ''}
+                </div>
+
+                <!-- PROMINENT CALLOUT -->
+                <div class="p-3 space-y-1 text-xs" style="background: var(--pb-stage); border: 2px solid ${lvCol};">
+                  <div class="font-bold" style="color:${lvCol}">${esc(calloutTitle)}</div>
+                  <div class="text-xs sm:text-sm font-bold leading-snug" style="color:var(--pb-ink)">${esc(r.userImpact || r.desc)}</div>
+                </div>
+
+                ${r.authorIntent ? `
+                  <div class="px-3 py-2 text-xs leading-snug" style="background: var(--pb-card); border-left: 4px solid var(--pb-gold); color: var(--pb-muted)">
+                    <b style="color: var(--pb-gold)">${esc(T.authorIntentTag)}</b>${esc(r.authorIntent)}
+                  </div>` : ''}
+
+                <!-- FIX RECIPE OR KEY IMPLEMENTATION -->
+                <div class="px-card p-3.5 space-y-2">
+                  <div class="flex flex-wrap items-center justify-between gap-1 text-xs">
+                    <span class="font-bold" style="color: ${feat ? 'var(--pb-teal-hi)' : 'var(--pb-mint)'}">${esc(recipeTitle)}</span>
+                    ${r.fixEffort ? `<span style="color: var(--pb-gold)">${esc(r.fixEffort)}</span>` : ''}
+                  </div>
+                  <div class="text-sm font-bold">${esc(detailHeadline)}</div>
+                  <p class="text-xs leading-relaxed" style="color: var(--pb-muted)">${esc(detailBody)}</p>
+                  ${(r.fixDiff || r.beforeCode || r.afterCode || locStr) ? `
+                    <details class="pt-1 text-xs">
+                      <summary class="cursor-pointer font-bold" style="color: var(--pb-teal-hi)">${esc(diffLabel)}</summary>
+                      <div class="mt-2 space-y-1.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                          ${locStr ? `<span class="font-mono text-xs break-all" style="color: var(--pb-gold)">📍 ${esc(locStr)}</span>` : '<span></span>'}
+                          ${(r.fixDiff || r.beforeCode || r.afterCode) ? `<button class="px-2 py-0.5 px-pill font-bold text-xs shrink-0" style="background:var(--pb-panel); color:var(--pb-teal-hi)" data-zoom-diff="${esc(r.id)}">${esc(T.zoomDiff)}</button>` : ''}
+                        </div>
+                        ${(r.fixDiff || r.beforeCode || r.afterCode) ? renderSideBySideDiff(r) : ''}
+                      </div>
+                    </details>` : ''}
+                </div>
+              </div>
+
+              <div class="space-y-3 pt-2.5 border-t-2" style="border-color: var(--pb-outline)">
+                <div class="grid grid-cols-2 gap-3">
+                  <button class="px-btn py-3 px-2.5 text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5" data-triage="${esc(r.id)}" data-action="${leftAction}" style="background:${leftBtnBg}; color:${leftBtnFg}; opacity:${v && v !== leftAction ? '0.45' : '1'}">
+                    ${esc(leftBtnText)}
+                  </button>
+                  <button class="px-btn py-3 px-2.5 text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5" data-triage="${esc(r.id)}" data-action="${rightAction}" style="background:${rightBtnBg}; color:#FAF0DC; opacity:${v && v !== rightAction ? '0.45' : '1'}">
+                    ${esc(rightBtnText)}
+                  </button>
+                </div>
+                ${feat ? `
+                  <div id="composer-${esc(r.id)}" class="hidden p-2.5 space-y-2 text-xs" style="background:var(--pb-stage); border:2px solid #F06458">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-bold" style="color:#FF8E84">💬 ${esc(T.composerTitle)}</span>
+                      <button type="button" class="text-[11px] underline cursor-pointer" style="color:var(--pb-muted)" data-composer-clear="${esc(r.id)}">${esc(T.composerClear)}</button>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                      ${(T.quickChips || []).map(ch => `<button type="button" class="px-2 py-0.5 px-pill text-[11px] font-bold cursor-pointer" style="background:var(--pb-card); color:var(--pb-ink)" data-chip-for="${esc(r.id)}" data-chip-text="${esc(ch)}">+ ${esc(ch)}</button>`).join('')}
+                    </div>
+                    <textarea id="composer-input-${esc(r.id)}" rows="3" class="w-full p-2 text-xs font-mono select-text" style="background:var(--pb-panel); color:var(--pb-ink); border:2px solid var(--pb-outline); resize:vertical" placeholder="${esc(T.composerPlaceholder)}" data-composer-input="${esc(r.id)}"></textarea>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <span class="text-[11px]" style="color:var(--pb-muted)">${esc(T.composerHint)}</span>
+                      <div class="flex items-center gap-1.5">
+                        <button type="button" class="px-2.5 py-1 px-pill font-bold cursor-pointer" style="background:var(--pb-card); color:var(--pb-muted)" data-composer-cancel="${esc(r.id)}">${esc(T.composerCancel)}</button>
+                        <button type="button" class="px-3 py-1 px-pill font-bold cursor-pointer" style="background:#C9362E; color:#FFFFFF" data-composer-save="${esc(r.id)}">${esc(T.composerSaveNext)}</button>
+                      </div>
+                    </div>
+                  </div>` : ''}
+                <div class="flex items-center justify-between text-xs" style="color:var(--pb-muted)">
+                  <button class="px-2.5 py-1 px-pill font-bold ${slideIdx === 0 ? 'opacity-40 pointer-events-none' : ''}" style="background:var(--pb-card); color:var(--pb-ink)" data-nav="${slideIdx - 1}">${esc(T.prevClip)}</button>
+                  <span>${esc(T.autoHint)}</span>
+                  <button class="px-2.5 py-1 px-pill font-bold" style="background:var(--pb-card); color:var(--pb-ink)" data-nav="${slideIdx + 1}">${esc(visibleIdx === totalVisible - 1 ? T.toReceipt : T.nextClip)}</button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>`;
+    }
+
+    function renderReceiptSlide(slideIdx) {
+      const hasMrUrl = Boolean(MR_CTX && MR_CTX.url);
+      const hasFeatures = REELS.some(isFeatureLike);
+      return `
+        <section class="reel-slide flex items-center justify-center px-3 sm:px-6 py-4 sm:py-5" data-slide-idx="${slideIdx}" role="article">
+          <div class="w-full max-w-3xl receipt-box p-5 sm:p-6 space-y-4">
+            <div class="text-center border-b-2 border-dashed pb-3" style="border-color:#2A1B24">
+              <div class="text-xs font-bold tracking-widest">${esc(T.receiptEyebrow)}</div>
+              <h2 class="text-xl font-bold mt-1">${esc(T.receiptTitle)}</h2>
+              <div class="text-xs mt-1 flex flex-wrap items-center justify-center gap-2" style="color:#6A4D43">
+                <span>${esc(PAYLOAD?.meta?.title || '')}</span>
+                ${hasMrUrl ? `<a href="${esc(MR_CTX.url)}" target="_blank" rel="noopener noreferrer" class="underline font-bold" style="color:#216B6B">${esc(T.openMrBtn)}</a>` : ''}
+              </div>
+              <div id="rcpt-verdict" class="mt-3 flex justify-center"></div>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-2.5 text-xs font-bold">
+              ${hasFeatures ? `<span class="px-3 py-1 px-pill" style="background:#1B5E5B; color:#FFFFFF" id="rcpt-confirm"></span>` : ''}
+              <span class="px-3 py-1 px-pill" style="background:#2B8A5B; color:#FAF0DC" id="rcpt-accept"></span>
+              <span class="px-3 py-1 px-pill" style="background:#E6D3B1; color:#2A1B24" id="rcpt-discard"></span>
+            </div>
+            <div id="rcpt-items" class="space-y-2 text-xs max-h-[34vh] overflow-y-auto pr-1"></div>
+
+            ${hasMrUrl ? `
+              <div class="p-3.5 space-y-3" style="background:#EFE0C4; border:2px solid #2A1B24">
+                <div class="flex items-center justify-between gap-2 text-xs font-bold">
+                  <span>${esc(T.mrSectionTitle)}</span>
+                  <a href="${esc(MR_CTX.url)}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 px-pill no-underline shrink-0" style="background:#FAF0DC; color:#216B6B">${esc(T.openMrBtn)}</a>
+                </div>
+                ${window.__REELS_LOCAL_SERVER__ ? `
+                  <button id="btn-direct-post-mr" class="w-full px-btn py-3 px-4 text-left space-y-1" style="background:#2F8F8B; color:#FAF0DC">
+                    <div class="text-sm font-bold">${esc(T.directPostBtn)}</div>
+                    <div class="text-xs opacity-90">${esc(T.directPostSub)}</div>
+                  </button>
+                  <div id="direct-post-status" class="hidden p-2.5 text-xs font-mono whitespace-pre-wrap" style="background:#FAF0DC; border:2px solid #2A1B24; color:#2A1B24"></div>
+                ` : `
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button id="btn-copy-mr-prompt" class="h-full px-btn py-3 px-3.5 text-left flex flex-col justify-center gap-1" style="background:#2F8F8B; color:#FAF0DC">
+                      <div class="text-xs sm:text-sm font-bold">${esc(T.copyMrPromptBtn)}</div>
+                      <div class="text-xs opacity-90 leading-snug">${esc(T.copyMrPromptSub)}</div>
+                    </button>
+                    <button id="btn-copy-mr-cli" class="h-full px-btn py-3 px-3.5 text-left flex flex-col justify-center gap-1" style="background:#2A1B24; color:#F6C87A">
+                      <div class="text-xs sm:text-sm font-bold">${esc(T.copyMrCliBtn)}</div>
+                      <div class="text-xs leading-snug" style="color:#CBB398">${esc(T.copyMrCliSub)}</div>
+                    </button>
+                  </div>
+                `}
+                <details class="text-xs">
+                  <summary class="cursor-pointer font-bold" style="color:#216B6B">${esc(T.previewLabel)}</summary>
+                  <pre id="mr-cli-preview" class="mt-2 p-2.5 overflow-x-auto text-xs whitespace-pre-wrap break-all" style="background:#20151C; color:#F8E7C8; border:2px solid #120B10"></pre>
+                </details>
+              </div>` : ''}
+
+            <div class="pt-3 border-t-2 border-dashed flex flex-wrap items-center justify-between gap-3" style="border-color:#2A1B24">
+              <button class="px-3.5 py-2 px-btn text-xs font-bold" style="background:#E6D3B1; color:#2A1B24" data-nav="0">${esc(T.replayAll)}</button>
+              <button id="btn-copy-ai-fix" class="px-4 py-2.5 px-btn text-xs sm:text-sm font-bold" style="background:#2B8A5B; color:#FAF0DC">${esc(T.copyAiFixBtn)}</button>
+            </div>
+          </div>
+        </section>`;
+    }
+
+    function buildFeed() {
+      const feed = document.getElementById('reels-feed');
+      const visibleReels = getFilteredReels();
+      state.slideMap = [];
+      state.lastHtmlByReel = {};
+      state.lastActBarKeyByReel = {};
+      state.lastCapByReel = {};
+
+      if (!REELS.length && !OVERVIEW) {
+        feed.innerHTML = `<section class="reel-slide flex items-center justify-center px-4 py-6"><div class="max-w-lg px-box p-8 text-center space-y-3"><div class="text-2xl">☕✨</div><h2 class="text-lg font-bold">${esc(T.noReelsTitle)}</h2><p class="text-xs" style="color:var(--pb-muted)">${esc(T.noReelsDesc)}</p></div></section>`;
+        return;
+      }
+
+      const chunks = [];
+      const showOverview = Boolean(OVERVIEW) && state.filter === 'all';
+      if (showOverview) {
+        const firstReelIdx = visibleReels.length ? 1 : 0;
+        const bugOffset = visibleReels.findIndex(r => !isFeatureLike(r));
+        const firstBugIdx = bugOffset >= 0 ? bugOffset + 1 : -1;
+        state.slideMap.push({ type: 'overview' });
+        chunks.push(renderOverviewSlide(0, firstReelIdx, firstBugIdx));
+      }
+
+      visibleReels.forEach((r, idx) => {
+        const sIdx = state.slideMap.length;
+        state.slideMap.push({ type: 'reel', reel: r, visibleIdx: idx });
+        chunks.push(renderReelSlide(r, sIdx, idx, visibleReels.length));
+      });
+
+      const rcptIdx = state.slideMap.length;
+      state.slideMap.push({ type: 'receipt' });
+      chunks.push(renderReceiptSlide(rcptIdx));
+
+      feed.innerHTML = chunks.join('');
+      state.activeSlideIdx = 0;
+      wireFeedControls();
+      setupObserver();
+      updateHUD();
+      renderReceipt();
+      visibleReels.forEach(r => lockStagePeakHeight(r));
+      feed.scrollTop = 0;
+    }
+
+    function buildApp() {
+      document.getElementById('hud-brand').textContent = T.brand;
+      document.getElementById('hud-sub').textContent = PAYLOAD?.meta?.subtitle || PAYLOAD?.meta?.title || '';
+      document.getElementById('btn-sfx').textContent = T.sfxOff;
+      document.getElementById('btn-roast').textContent = T.roastDark;
+      document.getElementById('btn-receipt').textContent = T.receiptBtn;
+      document.getElementById('kbd-bar').innerHTML = `
+        <span><b style="color:var(--pb-gold)">[↑↓]</b> ${esc(T.kbdNext)}</span>
+        <span><b style="color:var(--pb-gold)">[Space]</b> ${esc(T.kbdPause)}</span>
+        <span><b style="color:var(--pb-gold)">[1/2/3]</b> ${esc(L('定格步骤', 'Pin Step'))}</span>
+        <span><b style="color:var(--pb-teal-hi)">[B]</b> ${esc(T.kbdMode)}</span>
+        <span><b style="color:var(--pb-mint)">[A]</b> ${esc(T.kbdAccept)}</span>
+        <span><b style="color:var(--pb-coral)">[D]</b> ${esc(T.kbdDiscard)}</span>`;
+
+      wireGlobalControls();
+      buildFeed();
+    }
+
+    function scrollToSlide(idx) {
+      const maxIdx = Math.max(0, state.slideMap.length - 1);
+      document.querySelector(`[data-slide-idx="${clamp(idx, 0, maxIdx)}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function applyTriage(rid, action) {
+      const r = REELS.find(x => x.id === rid);
+      if (!r) return;
+      state.verdicts[rid] = action;
+      if (action === 'accept' || action === 'confirm') SFX.accept(); else SFX.discard();
+
+      const stamp = document.getElementById(`stamp-${rid}`);
+      const pill = document.getElementById(`pill-${rid}`);
+      const cfg = action === 'accept' ? { stamp: T.stampAdopt, pill: T.adopted, bg: '#2B8A5B', fg: '#FAF0DC' }
+        : action === 'discard' ? { stamp: T.stampSkip, pill: T.skipped, bg: '#5E4352', fg: '#F8E7C8' }
+        : action === 'confirm' ? { stamp: T.stampConfirm, pill: T.confirmed, bg: '#1B5E5B', fg: '#FFFFFF' }
+        : { stamp: T.stampQuestion, pill: T.questioned, bg: '#C9362E', fg: '#FFFFFF' };
+
+      if (stamp) {
+        stamp.innerHTML = `<div class="px-stamp px-3 py-1.5 px-box text-xs sm:text-sm font-bold" style="background:${cfg.bg}; color:${cfg.fg}">${esc(cfg.stamp)}</div>`;
+        stamp.classList.remove('hidden');
+      }
+      if (pill) {
+        pill.textContent = cfg.pill; pill.style.background = cfg.bg; pill.style.color = cfg.fg;
+      }
+      document.querySelectorAll(`[data-triage="${rid}"]`).forEach(b => { b.style.opacity = b.getAttribute('data-action') === action ? '1' : '0.45'; });
+      updateHUD(); renderReceipt();
+
+      clearTimeout(state.autoAdvanceTimer);
+      const compEl = document.getElementById(`composer-${rid}`);
+      if (action === 'question' && compEl) {
+        // Open inline comment composer instead of auto-advancing away
+        compEl.classList.remove('hidden');
+        const ta = document.getElementById(`composer-input-${rid}`);
+        if (ta) {
+          ta.value = state.customComments[rid] ?? r.commentBody ?? '';
+          ta.focus();
+          ta.setSelectionRange(ta.value.length, ta.value.length);
+        }
+        return;
+      }
+      if (compEl) compEl.classList.add('hidden');
+      const curSlideIdx = state.slideMap.findIndex(s => s.type === 'reel' && s.reel.id === rid);
+      state.autoAdvanceTimer = setTimeout(() => { if (state.activeSlideIdx === curSlideIdx) scrollToSlide(curSlideIdx + 1); }, 540);
+    }
+
+    function saveComposerAndNext(rid) {
+      const ta = document.getElementById(`composer-input-${rid}`);
+      if (ta) state.customComments[rid] = ta.value;
+      document.getElementById(`composer-${rid}`)?.classList.add('hidden');
+      SFX.accept();
+      renderReceipt();
+      const curSlideIdx = state.slideMap.findIndex(s => s.type === 'reel' && s.reel.id === rid);
+      if (curSlideIdx >= 0) scrollToSlide(curSlideIdx + 1);
+    }
+
+    function updateHUD() {
+      const hasChanges = REELS.some(isFeatureLike);
+      const hasBugs = REELS.some(r => !isFeatureLike(r));
+      const filterEl = document.getElementById('hud-filter');
+      if (filterEl) {
+        if (hasChanges && hasBugs) {
+          filterEl.classList.remove('hidden');
+          filterEl.classList.add('flex');
+          const opts = [
+            { id: 'all', label: `${T.filterAll} (${REELS.length})` },
+            { id: 'changes', label: `${T.filterChanges} (${REELS.filter(isFeatureLike).length})` },
+            { id: 'bugs', label: `${T.filterBugs} (${REELS.filter(r => !isFeatureLike(r)).length})` }
+          ];
+          filterEl.innerHTML = opts.map(o => `<button class="px-2 py-0.5 px-pill text-[11px] font-bold" data-filter="${o.id}" style="background:${state.filter === o.id ? 'var(--pb-gold)' : 'var(--pb-card)'}; color:${state.filter === o.id ? '#120B10' : 'var(--pb-muted)'}">${esc(o.label)}</button>`).join('');
+          filterEl.querySelectorAll('[data-filter]').forEach(b => b.addEventListener('click', () => {
+            const next = b.getAttribute('data-filter');
+            if (next && next !== state.filter) { SFX.toggle(); state.filter = next; buildFeed(); }
+          }));
+        } else {
+          filterEl.classList.add('hidden');
+        }
+      }
+
+      const hp = computeProdHp();
+      const hpEl = document.getElementById('hud-hp');
+      if (hpEl) {
+        if (hp === null) {
+          hpEl.classList.add('hidden');
+          hpEl.classList.remove('sm:flex');
+        } else {
+          hpEl.classList.remove('hidden');
+          hpEl.classList.add('sm:flex');
+          const hpCol = hp >= 85 ? '#63D498' : (hp >= 50 ? '#F6C87A' : '#F06458');
+          hpEl.innerHTML = `<span style="color:var(--pb-muted)">${esc(T.hpLabel)}</span><span class="inline-block w-11 h-2.5 overflow-hidden" style="background:var(--pb-panel); border:1px solid var(--pb-outline)"><span class="block h-full" style="width:${hp}%; background:${hpCol}; transition:width 0.2s steps(4)"></span></span><span style="color:${hpCol}">${hp}%</span>`;
+        }
+      }
+
+      REELS.forEach((r, i) => {
+        const stEl = document.getElementById(`deck-st-${r.id}`);
+        if (!stEl) return;
+        const v = state.verdicts[r.id];
+        if (v === 'accept') { stEl.textContent = '♥'; stEl.style.color = '#63D498'; }
+        else if (v === 'confirm') { stEl.textContent = '✓'; stEl.style.color = '#4DD0C8'; }
+        else if (v === 'question') { stEl.textContent = '?'; stEl.style.color = '#F06458'; }
+        else if (v === 'discard') { stEl.textContent = '✕'; stEl.style.color = 'var(--pb-muted)'; }
+        else { stEl.textContent = `#${String(i + 1).padStart(2, '0')}`; stEl.style.color = 'var(--pb-muted)'; }
+      });
+
+      const visibleReels = getFilteredReels();
+      const reviewedVisible = visibleReels.filter(r => Boolean(state.verdicts[r.id])).length;
+      document.getElementById('hud-counter').textContent = `${reviewedVisible}/${visibleReels.length}`;
+
+      const blocks = document.getElementById('hud-blocks');
+      const reelSlides = state.slideMap.map((entry, sIdx) => ({ entry, sIdx })).filter(x => x.entry.type === 'reel');
+      blocks.innerHTML = reelSlides.map(({ entry, sIdx }, i) => {
+        const r = entry.reel;
+        const v = state.verdicts[r.id];
+        const bg = (v === 'accept' || v === 'confirm') ? '#63D498'
+          : v === 'question' ? '#F06458'
+          : v === 'discard' ? '#6A505E'
+          : (state.activeSlideIdx === sIdx ? '#F6C87A' : 'var(--pb-card)');
+        return `<button class="h-3 ${state.activeSlideIdx === sIdx ? 'w-5' : 'w-3'}" style="background:${bg}; border:2px solid var(--pb-outline); cursor:pointer" title="#${i+1} ${esc(r.title)}" data-hud-jump="${sIdx}"></button>`;
+      }).join('');
+      blocks.querySelectorAll('[data-hud-jump]').forEach(b => b.addEventListener('click', () => { SFX.click(); scrollToSlide(Number(b.getAttribute('data-hud-jump'))); }));
+    }
+
+    function renderReceipt() {
+      const confirmed = REELS.filter(r => state.verdicts[r.id] === 'confirm');
+      const actionable = getActionableForMR();
+      const dis = REELS.filter(r => state.verdicts[r.id] === 'discard');
+
+      const confEl = document.getElementById('rcpt-confirm');
+      const accEl = document.getElementById('rcpt-accept');
+      const disEl = document.getElementById('rcpt-discard');
+      if (confEl) confEl.textContent = `${T.rcptConfirm}${confirmed.length}`;
+      if (accEl) accEl.textContent = `${T.rcptAdopt}${actionable.length}`;
+      if (disEl) disEl.textContent = `${T.rcptDiscard}${dis.length}`;
+
+      const verdEl = document.getElementById('rcpt-verdict');
+      if (verdEl) {
+        const vd = computeVerdict();
+        verdEl.innerHTML = `<button id="btn-slam-verdict" class="verdict-stamp text-xs sm:text-sm font-bold" style="color:${vd.fg}; background:${vd.bg}"><span>●</span><span>${esc(vd.label)}</span></button>`;
+        const slamBtn = document.getElementById('btn-slam-verdict');
+        slamBtn?.addEventListener('click', () => {
+          SFX.stamp();
+          slamBtn.classList.remove('px-stamp');
+          void slamBtn.offsetWidth;
+          slamBtn.classList.add('px-stamp');
+        });
+      }
+
+      const listEl = document.getElementById('rcpt-items');
+      if (listEl) {
+        listEl.innerHTML = REELS.map((r, i) => {
+          const v = state.verdicts[r.id];
+          const loc = r.location?.path ? `${r.location.path}${r.location.startLine ? ':' + r.location.startLine : ''}` : '';
+          const tag = v === 'accept' ? `<span class="px-2 py-0.5 px-pill font-bold" style="background:#2B8A5B; color:#FAF0DC">${esc(T.adopted)}</span>`
+            : v === 'confirm' ? `<span class="px-2 py-0.5 px-pill font-bold" style="background:#1B5E5B; color:#FFFFFF">${esc(T.confirmed)}</span>`
+            : v === 'question' ? `<span class="px-2 py-0.5 px-pill font-bold" style="background:#C9362E; color:#FFFFFF">${esc(T.questioned)}</span>`
+            : v === 'discard' ? `<span class="px-2 py-0.5 px-pill font-bold" style="background:#D8C3A0; color:#6A4D43">${esc(T.skipped)}</span>`
+            : `<span class="px-2 py-0.5 px-pill font-bold" style="background:#F6C87A; color:#120B10">${esc(T.rcptPending)}</span>`;
+          const slideIdx = state.slideMap.findIndex(s => s.type === 'reel' && s.reel.id === r.id);
+          const isActionable = isFeatureLike(r) ? v === 'question' : v === 'accept';
+          return `<div class="p-2.5 space-y-2" style="background:#F3E5CA; border:2px solid #2A1B24">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-bold flex flex-wrap items-center gap-1.5">
+                  <span class="px-1.5 py-0.5 text-[10px] font-bold" style="background:${levelColor(r)}; color:#120B10">${esc(kindPillLabel(r))}</span>
+                  <span>#${String(i+1).padStart(2,'0')} ${esc(r.title)}</span>
+                </div>
+                <div style="color:#6A4D43">${esc(r.userImpact || r.desc)}</div>
+                ${loc ? `<div class="font-mono text-[12px] break-all mt-0.5" style="color:#216B6B">📍 ${esc(loc)}</div>` : ''}
+              </div>
+              <div class="flex items-center gap-2 shrink-0">${tag}${slideIdx >= 0 ? `<button class="px-2 py-0.5 px-pill font-bold" style="background:#FAF0DC; color:#2A1B24" data-rjump="${slideIdx}">${esc(T.rewatch)}</button>` : ''}</div>
+            </div>
+            ${isActionable ? `
+              <details class="pt-1 border-t border-dashed" style="border-color:#B59B78">
+                <summary class="cursor-pointer font-bold" style="color:#216B6B">${esc(T.editCommentLabel)}</summary>
+                <textarea rows="2" class="mt-1.5 w-full p-2 text-xs font-mono select-text" style="background:#FAF0DC; color:#2A1B24; border:2px solid #2A1B24; resize:vertical" data-rcpt-edit="${esc(r.id)}">${esc(getCommentBody(r))}</textarea>
+              </details>` : ''}
+          </div>`;
+        }).join('');
+        listEl.querySelectorAll('[data-rjump]').forEach(b => b.addEventListener('click', () => { SFX.click(); scrollToSlide(Number(b.getAttribute('data-rjump'))); }));
+        listEl.querySelectorAll('[data-rcpt-edit]').forEach(ta => ta.addEventListener('input', () => {
+          const rid = ta.getAttribute('data-rcpt-edit');
+          state.customComments[rid] = ta.value;
+          const cliPrevEl = document.getElementById('mr-cli-preview');
+          if (cliPrevEl) cliPrevEl.textContent = buildMrCliScript(getActionableForMR());
+        }));
+      }
+      const cliPrev = document.getElementById('mr-cli-preview');
+      if (cliPrev) cliPrev.textContent = buildMrCliScript(actionable);
+    }
+
+    function setReelMode(rid, mode) {
+      const r = REELS.find(x => x.id === rid);
+      if (!r || r.singleTrack) return;
+      const feat = isFeatureLike(r);
+      state.modeByReel[rid] = mode; state.pinnedActByReel[rid] = null; state.timeByReel[rid] = 0; state.playing = true; SFX.toggle();
+      document.getElementById(`pause-${rid}`)?.classList.add('hidden');
+      const playB = document.querySelector(`[data-play="${rid}"]`);
+      if (playB) playB.textContent = '⏸';
+      document.querySelectorAll(`[data-mode-btn="${rid}"]`).forEach(b => {
+        const m = b.getAttribute('data-mode');
+        if (m === mode) {
+          if (m === 'split') {
+            b.style.background = 'var(--pb-gold)';
+            b.style.color = '#120B10';
+          } else if (feat) {
+            b.style.background = m === 'bug' ? '#E8A252' : '#1B5E5B';
+            b.style.color = m === 'bug' ? '#120B10' : '#FFFFFF';
+          } else {
+            b.style.background = m === 'bug' ? '#F06458' : '#2B8A5B';
+            b.style.color = m === 'bug' ? '#120B10' : '#FAF0DC';
+          }
+        } else {
+          b.style.background = 'var(--pb-card)'; b.style.color = 'var(--pb-muted)';
+        }
+      });
+      lockStagePeakHeight(r);
+    }
+
+    function pinOrToggleAct(rid, actNum) {
+      const r = REELS.find(x => x.id === rid);
+      if (!r) return;
+      const dur = Number(r.duration) || 7.2;
+      if (state.pinnedActByReel[rid] === actNum) {
+        // Clicking the already-pinned step resumes normal playback
+        state.pinnedActByReel[rid] = null;
+        state.playing = true;
+        SFX.click();
+      } else {
+        // Pin to the settled inspection frame of the chosen step (no blocking pause overlay!)
+        const settleFrac = actNum === 1 ? 0.24 : (actNum === 2 ? 0.60 : 0.90);
+        state.pinnedActByReel[rid] = actNum;
+        state.timeByReel[rid] = dur * settleFrac;
+        state.playing = false;
+        SFX.toggle();
+      }
+      document.getElementById(`pause-${rid}`)?.classList.add('hidden');
+      const b = document.querySelector(`[data-play="${rid}"]`);
+      if (b) b.textContent = state.playing ? '⏸' : '▶';
+      renderReel(r);
+    }
+
+    function togglePlay(rid) {
+      if (state.pinnedActByReel[rid]) {
+        state.pinnedActByReel[rid] = null;
+        state.playing = true;
+      } else {
+        state.playing = !state.playing;
+      }
+      SFX.click();
+      document.getElementById(`pause-${rid}`)?.classList.toggle('hidden', state.playing);
+      const b = document.querySelector(`[data-play="${rid}"]`);
+      if (b) b.textContent = state.playing ? '⏸' : '▶';
+      const r = REELS.find(x => x.id === rid);
+      if (r) renderReel(r);
+    }
+
+    function wireGlobalControls() {
+      document.getElementById('btn-receipt').addEventListener('click', () => { SFX.click(); scrollToSlide(state.slideMap.length - 1); });
+      document.getElementById('btn-sfx').addEventListener('click', () => {
+        sfxEnabled = !sfxEnabled; const b = document.getElementById('btn-sfx');
+        b.textContent = sfxEnabled ? T.sfxOn : T.sfxOff; b.style.color = sfxEnabled ? 'var(--pb-gold)' : 'var(--pb-muted)';
+        if (sfxEnabled) SFX.toggle();
+      });
+      document.getElementById('btn-roast').addEventListener('click', () => {
+        const isDark = document.body.classList.contains('roast-dark');
+        document.body.classList.toggle('roast-dark', !isDark); document.body.classList.toggle('roast-latte', isDark);
+        document.getElementById('btn-roast').textContent = isDark ? T.roastLatte : T.roastDark; SFX.toggle();
+      });
+
+      const diffModal = document.getElementById('diff-modal');
+      const closeDiffModal = () => diffModal?.classList.add('hidden');
+      document.getElementById('diff-modal-close')?.addEventListener('click', closeDiffModal);
+      diffModal?.addEventListener('click', (e) => { if (e.target === diffModal) closeDiffModal(); });
+
+      window.addEventListener('resize', () => {
+        clearTimeout(state.resizeTimer);
+        state.resizeTimer = setTimeout(() => {
+          getFilteredReels().forEach(r => lockStagePeakHeight(r));
+        }, 160);
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') { closeDiffModal(); return; }
+        if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+        const cur = getActiveReel();
+        if (e.key === 'ArrowDown' || e.key === 'j') { e.preventDefault(); scrollToSlide(state.activeSlideIdx + 1); }
+        else if (e.key === 'ArrowUp' || e.key === 'k') { e.preventDefault(); scrollToSlide(state.activeSlideIdx - 1); }
+        else if (e.key === ' ' && cur) { e.preventDefault(); togglePlay(cur.id); }
+        else if ((e.key === 'a' || e.key === 'A' || e.key === 'ArrowRight') && cur) {
+          e.preventDefault(); applyTriage(cur.id, isFeatureLike(cur) ? 'confirm' : 'accept');
+        }
+        else if ((e.key === 'd' || e.key === 'D' || e.key === 'ArrowLeft') && cur) {
+          e.preventDefault(); applyTriage(cur.id, isFeatureLike(cur) ? 'question' : 'discard');
+        }
+        else if ((e.key === 'b' || e.key === 'B') && cur && !cur.singleTrack) {
+          const order = ['split', 'bug', 'fix'];
+          const curMode = state.modeByReel[cur.id] || 'split';
+          setReelMode(cur.id, order[(order.indexOf(curMode) + 1) % order.length]);
+        }
+        else if ((e.key === '1' || e.key === '2' || e.key === '3') && cur) {
+          e.preventDefault(); pinOrToggleAct(cur.id, Number(e.key));
+        }
+      });
+    }
+
+    function wireFeedControls() {
+      document.querySelectorAll('[data-mode-btn]').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); setReelMode(b.getAttribute('data-mode-btn'), b.getAttribute('data-mode')); }));
+      document.querySelectorAll('[data-jump-id]').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); jumpToReelById(b.getAttribute('data-jump-id')); }));
+      document.querySelectorAll('[data-actbar]').forEach(bar => {
+        const rid = bar.getAttribute('data-actbar');
+        bar.addEventListener('pointerdown', (e) => {
+          const actBtn = e.target && e.target.closest ? e.target.closest('[data-act-jump]') : null;
+          if (!actBtn) return;
+          e.preventDefault();
+          e.stopPropagation();
+          pinOrToggleAct(rid, Number(actBtn.getAttribute('data-act-jump')));
+        });
+        bar.addEventListener('click', (e) => { e.stopPropagation(); });
+      });
+      document.querySelectorAll('[data-stage-click]').forEach(el => el.addEventListener('click', (e) => {
+        if (e.target && e.target.closest && e.target.closest('[data-actbar]')) return;
+        togglePlay(el.getAttribute('data-stage-click'));
+      }));
+      document.querySelectorAll('[data-play]').forEach(b => b.addEventListener('click', () => togglePlay(b.getAttribute('data-play'))));
+      document.querySelectorAll('[data-scrub]').forEach(bar => bar.addEventListener('click', (e) => {
+        const rid = bar.getAttribute('data-scrub'), r = REELS.find(x => x.id === rid);
+        state.pinnedActByReel[rid] = null;
+        state.timeByReel[rid] = clamp((e.clientX - bar.getBoundingClientRect().left) / bar.getBoundingClientRect().width, 0, 1) * (Number(r.duration) || 7.2);
+        SFX.click(); renderReel(r);
+      }));
+      document.querySelectorAll('[data-speed]').forEach(b => b.addEventListener('click', () => {
+        state.speed = state.speed === 1 ? 1.5 : 1; SFX.click();
+        document.querySelectorAll('[data-speed]').forEach(x => x.textContent = `${state.speed}x`);
+      }));
+      document.querySelectorAll('[data-triage]').forEach(b => b.addEventListener('click', () => applyTriage(b.getAttribute('data-triage'), b.getAttribute('data-action'))));
+      document.querySelectorAll('[data-composer-clear]').forEach(b => b.addEventListener('click', () => {
+        const rid = b.getAttribute('data-composer-clear');
+        const ta = document.getElementById(`composer-input-${rid}`);
+        if (ta) { ta.value = ''; state.customComments[rid] = ''; ta.focus(); }
+      }));
+      document.querySelectorAll('[data-chip-for]').forEach(b => b.addEventListener('click', () => {
+        const rid = b.getAttribute('data-chip-for'), txt = b.getAttribute('data-chip-text');
+        const ta = document.getElementById(`composer-input-${rid}`);
+        if (ta) {
+          const cur = ta.value.trim();
+          ta.value = cur ? `${cur}\n[${txt}] ` : `[${txt}] `;
+          state.customComments[rid] = ta.value;
+          ta.focus();
+        }
+        SFX.click();
+      }));
+      document.querySelectorAll('[data-composer-input]').forEach(ta => {
+        const rid = ta.getAttribute('data-composer-input');
+        ta.addEventListener('input', () => { state.customComments[rid] = ta.value; });
+        ta.addEventListener('keydown', (e) => {
+          if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+            e.preventDefault();
+            saveComposerAndNext(rid);
+          }
+        });
+      });
+      document.querySelectorAll('[data-composer-cancel]').forEach(b => b.addEventListener('click', () => {
+        document.getElementById(`composer-${b.getAttribute('data-composer-cancel')}`)?.classList.add('hidden');
+        SFX.click();
+      }));
+      document.querySelectorAll('[data-composer-save]').forEach(b => b.addEventListener('click', () => {
+        saveComposerAndNext(b.getAttribute('data-composer-save'));
+      }));
+      document.querySelectorAll('[data-nav]').forEach(b => b.addEventListener('click', () => { SFX.click(); scrollToSlide(Number(b.getAttribute('data-nav'))); }));
+
+      const diffModal = document.getElementById('diff-modal'), diffModalTitle = document.getElementById('diff-modal-title'), diffModalBody = document.getElementById('diff-modal-body');
+      document.querySelectorAll('[data-zoom-diff]').forEach(btn => btn.addEventListener('click', (e) => {
+        e.preventDefault(); e.stopPropagation();
+        const r = REELS.find(x => x.id === btn.getAttribute('data-zoom-diff'));
+        if (!r || !diffModal) return;
+        SFX.click();
+        diffModalTitle.textContent = `📍 ${r.location?.path || r.title}`;
+        diffModalBody.innerHTML = renderSideBySideDiff(r);
+        diffModal.classList.remove('hidden');
+      }));
+
+      const slamVerdict = () => {
+        const sb = document.getElementById('btn-slam-verdict');
+        if (!sb) return;
+        SFX.stamp();
+        sb.classList.remove('px-stamp');
+        void sb.offsetWidth;
+        sb.classList.add('px-stamp');
+      };
+      const directPostBtn = document.getElementById('btn-direct-post-mr');
+      if (directPostBtn) {
+        directPostBtn.addEventListener('click', async () => {
+          const items = getActionableForMR();
+          const statusEl = document.getElementById('direct-post-status');
+          if (!items.length) { statusEl.textContent = T.needAdopt; statusEl.classList.remove('hidden'); return; }
+          slamVerdict(); directPostBtn.disabled = true; statusEl.textContent = T.directPosting; statusEl.classList.remove('hidden');
+          try {
+            const payloadItems = items.map(r => Object.assign({}, r, { commentBody: getCommentBody(r) }));
+            const resp = await fetch('/api/post-comments', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mrContext: MR_CTX, items: payloadItems }) });
+            const data = await resp.json();
+            statusEl.textContent = (data.ok ? T.directPostDone + '\n' : '') + (data.results || []).map((x, idx) => `${idx + 1}. ${x.ok ? '✓' : '✕'} ${x.title}: ${x.detail || ''}`).join('\n');
+          } catch (err) { statusEl.textContent = 'Error: ' + String(err); }
+          finally { directPostBtn.disabled = false; }
+        });
+      }
+      const mrPromptBtn = document.getElementById('btn-copy-mr-prompt');
+      if (mrPromptBtn) mrPromptBtn.addEventListener('click', () => { slamVerdict(); copyText(buildMrAgentPrompt(getActionableForMR()), mrPromptBtn.querySelector('div') || mrPromptBtn, T.copyMrPromptBtn); });
+      const mrCliBtn = document.getElementById('btn-copy-mr-cli');
+      if (mrCliBtn) mrCliBtn.addEventListener('click', () => { slamVerdict(); copyText(buildMrCliScript(getActionableForMR()), mrCliBtn.querySelector('div') || mrCliBtn, T.copyMrCliBtn); });
+      const aiFixBtn = document.getElementById('btn-copy-ai-fix');
+      if (aiFixBtn) aiFixBtn.addEventListener('click', () => { SFX.accept(); copyText(buildAiFixPrompt(getActionableForMR()), aiFixBtn, T.copyAiFixBtn); });
+    }
+
+    function setupObserver() {
+      if (state.observer) state.observer.disconnect();
+      const feed = document.getElementById('reels-feed');
+      const syncActiveByCenter = () => {
+        const feedRect = feed.getBoundingClientRect();
+        const midY = feedRect.top + feedRect.height * 0.45;
+        let bestIdx = state.activeSlideIdx;
+        let bestDist = Infinity;
+        document.querySelectorAll('.reel-slide').forEach(slide => {
+          const rect = slide.getBoundingClientRect();
+          const idx = Number(slide.getAttribute('data-slide-idx'));
+          if (rect.top <= midY && rect.bottom >= midY) {
+            bestIdx = idx;
+            bestDist = 0;
+          } else {
+            const dist = Math.min(Math.abs(rect.top - midY), Math.abs(rect.bottom - midY));
+            if (dist < bestDist) { bestDist = dist; bestIdx = idx; }
+          }
+        });
+        if (bestIdx !== state.activeSlideIdx) {
+          state.activeSlideIdx = bestIdx;
+          state.playing = true;
+          const cur = getActiveReel();
+          if (cur) {
+            state.pinnedActByReel[cur.id] = null;
+            state.timeByReel[cur.id] = 0;
+            document.getElementById(`pause-${cur.id}`)?.classList.add('hidden');
+            const b = document.querySelector(`[data-play="${cur.id}"]`);
+            if (b) b.textContent = '⏸';
+          }
+          updateHUD();
+        }
+      };
+      state.observer = new IntersectionObserver(syncActiveByCenter, { root: feed, threshold: [0.15, 0.4, 0.7] });
+      document.querySelectorAll('.reel-slide').forEach(s => state.observer.observe(s));
+      if (!feed.dataset.scrollBound) {
+        feed.dataset.scrollBound = '1';
+        let rafId = null;
+        feed.addEventListener('scroll', () => {
+          if (rafId) return;
+          rafId = requestAnimationFrame(() => { rafId = null; syncActiveByCenter(); });
+        }, { passive: true });
+      }
+    }
+
+    function fitStageHorizontal(stageEl) {
+      if (!stageEl) return;
+      stageEl.querySelectorAll('[data-fit-box]').forEach(box => {
+        box.style.transform = '';
+        const availW = box.clientWidth;
+        const contentW = box.scrollWidth;
+        if (availW > 0 && contentW > availW + 2) {
+          const ratio = Math.max(0.72, availW / contentW);
+          box.style.transformOrigin = 'center center';
+          box.style.transform = `scale(${ratio.toFixed(3)})`;
+        }
+      });
+    }
+
+    function lockStagePeakHeight(reel) {
+      if (!reel) return;
+      const wrap = document.getElementById(`stage-wrap-${reel.id}`);
+      const st = document.getElementById(`stage-${reel.id}`);
+      const ab = document.getElementById(`actbar-${reel.id}`);
+      if (!wrap || !st) { renderReel(reel); return; }
+      const dur = Number(reel.duration) || 7.2;
+      const mode = reel.singleTrack ? 'fix' : (state.modeByReel[reel.id] || 'split');
+      if (ab) ab.innerHTML = actBarHTML(1, mode === 'fix', isFeatureLike(reel), mode === 'split', null);
+      wrap.style.minHeight = '';
+      wrap.style.height = '';
+      let peak = 360;
+      [0.08, 0.50, 0.85].forEach(frac => {
+        const sample = mode === 'split'
+          ? renderSplitScene(reel, dur * frac)
+          : renderUniversalScene(reel, dur * frac, mode, false);
+        st.innerHTML = sample.html;
+        fitStageHorizontal(st);
+        peak = Math.max(peak, wrap.scrollHeight);
+      });
+      wrap.style.minHeight = `${Math.ceil(peak)}px`;
+      state.lastHtmlByReel[reel.id] = '';
+      state.lastActBarKeyByReel[reel.id] = '';
+      renderReel(reel);
+    }
+
+    function renderReel(reel) {
+      if (!reel) return;
+      const dur = Number(reel.duration) || 7.2;
+      const rawT = state.timeByReel[reel.id] || 0;
+      const t = stepT(rawT, 9);
+      const act = t < dur * 0.30 ? 1 : (t < dur * 0.67 ? 2 : 3);
+      const mode = reel.singleTrack ? 'fix' : (state.modeByReel[reel.id] || 'split');
+      const pinnedAct = state.pinnedActByReel[reel.id] || null;
+      const ab = document.getElementById(`actbar-${reel.id}`);
+      const abKey = `${act}:${mode}:${pinnedAct || 0}`;
+      if (ab && state.lastActBarKeyByReel[reel.id] !== abKey) {
+        ab.innerHTML = actBarHTML(act, mode === 'fix', isFeatureLike(reel), mode === 'split', pinnedAct);
+        state.lastActBarKeyByReel[reel.id] = abKey;
+      }
+      const { html, caption } = mode === 'split'
+        ? renderSplitScene(reel, rawT, pinnedAct)
+        : renderUniversalScene(reel, rawT, mode, false, pinnedAct);
+      const st = document.getElementById(`stage-${reel.id}`), cp = document.getElementById(`cap-${reel.id}`), cpWrap = document.getElementById(`cap-wrap-${reel.id}`);
+      const bar = document.getElementById(`bar-${reel.id}`);
+      const slideEntry = state.slideMap.find(s => s.type === 'reel' && s.reel.id === reel.id);
+      const segEl = slideEntry ? document.getElementById(`seg-${reel.id}-${slideEntry.visibleIdx}`) : null;
+      const tm = document.getElementById(`time-${reel.id}`);
+      if (cpWrap) cpWrap.classList.toggle('hidden', mode === 'split');
+      if (st && state.lastHtmlByReel[reel.id] !== html) {
+        st.innerHTML = html;
+        state.lastHtmlByReel[reel.id] = html;
+        fitStageHorizontal(st);
+      }
+      if (cp && mode !== 'split' && state.lastCapByReel[reel.id] !== caption) {
+        cp.textContent = caption;
+        state.lastCapByReel[reel.id] = caption;
+      }
+      const pct = ((state.timeByReel[reel.id] || 0) / dur) * 100;
+      if (bar) bar.style.width = `${pct}%`;
+      if (segEl) segEl.style.width = `${pct}%`;
+      if (tm) tm.textContent = `${(state.timeByReel[reel.id] || 0).toFixed(1)}/${dur.toFixed(1)}s`;
+    }
+
+    function tick(ts) {
+      if (state.lastTs === null) state.lastTs = ts;
+      const dt = Math.min(0.08, (ts - state.lastTs) / 1000);
+      state.lastTs = ts;
+      const cur = getActiveReel();
+      if (cur && state.playing) {
+        const dur = Number(cur.duration) || 7.2;
+        state.timeByReel[cur.id] += dt * state.speed;
+        if (state.timeByReel[cur.id] >= dur) state.timeByReel[cur.id] = 0;
+        renderReel(cur);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    buildApp();
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
