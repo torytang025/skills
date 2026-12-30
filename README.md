@@ -34,6 +34,7 @@ git clone https://github.com/torytang025/skills.git ~/code/skills
 | Skill | Description | Path |
 | :--- | :--- | :--- |
 | **`pixel-pr-reels`** | Turn any GitHub PR, GitLab MR, or local `git diff` into a Pixel Barista-styled, Reels-like vertical short-video review feed covering both new features / behavior changes and user-impacting bugs, with side-by-side Before/After playback, triage receipt, and direct PR/MR comment handoff. | [skills/pixel-pr-reels/SKILL.md](skills/pixel-pr-reels/SKILL.md) |
+| **`folio-design`** | Editorial Paper visual design and engineering system for 16:9 technical article covers and Light/Dark theme-adaptive inline SVG diagrams (`--diag-*` CSS tokens), with deterministic SVG linting and dual-theme visual QA preview rendering. | [skills/folio-design/SKILL.md](skills/folio-design/SKILL.md) |
 
 ## Repository Structure
 

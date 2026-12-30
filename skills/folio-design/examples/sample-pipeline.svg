@@ -1,0 +1,100 @@
+<svg viewBox="0 0 980 296" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Editorial Paper example (Botanical Sage and Warm Linen): Domain-agnostic event routing pipeline with recessed linen payload well, single sage focal stage, and semantic status pills">
+  <defs>
+    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="var(--diag-dot)" />
+    </pattern>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1.2 1.8 L 8.4 5 L 1.2 8.2" fill="none" stroke="var(--diag-edge)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="arr-strong" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1.2 1.8 L 8.4 5 L 1.2 8.2" fill="none" stroke="var(--diag-edge-strong)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+  </defs>
+
+  <!-- 0. Dot-grid editorial backdrop -->
+  <rect x="0" y="0" width="980" height="296" rx="10" fill="url(#dots)" />
+
+  <!-- 1. Background swimlanes / stage bands (draw first) -->
+  <g>
+    <rect x="24" y="22" width="244" height="252" rx="12" fill="var(--diag-band)" stroke="var(--diag-band-border)" stroke-width="1.2" stroke-dasharray="5 4" />
+    <text x="40" y="46" class="diag-mono" font-size="12" font-weight="600" fill="var(--diag-muted)">01 · INCOMING EVENT</text>
+
+    <rect x="356" y="22" width="244" height="252" rx="12" fill="var(--diag-band)" stroke="var(--diag-band-border)" stroke-width="1.2" stroke-dasharray="5 4" />
+    <text x="372" y="46" class="diag-mono" font-size="12" font-weight="600" fill="var(--diag-muted)">02 · ROUTING ENGINE</text>
+
+    <rect x="712" y="22" width="244" height="252" rx="12" fill="var(--diag-band)" stroke="var(--diag-band-border)" stroke-width="1.2" stroke-dasharray="5 4" />
+    <text x="728" y="46" class="diag-mono" font-size="12" font-weight="600" fill="var(--diag-muted)">03 · DISPATCH ACTION</text>
+  </g>
+
+  <!-- 2. Connectors (clean orthogonal routing with rounded elbows) -->
+  <g>
+    <path d="M 248 132 L 374 132" fill="none" stroke="var(--diag-edge-strong)" stroke-width="1.7" marker-end="url(#arr-strong)" />
+    <path d="M 478 182 L 478 210" fill="none" stroke="var(--diag-edge)" stroke-width="1.5" marker-end="url(#arr)" />
+    <path d="M 580 154 L 730 154" fill="none" stroke="var(--diag-edge-strong)" stroke-width="1.7" marker-end="url(#arr-strong)" />
+    <path d="M 680 154 L 680 100 Q 680 92 688 92 L 730 92" fill="none" stroke="var(--diag-edge)" stroke-width="1.5" marker-end="url(#arr)" />
+    <path d="M 680 154 L 680 208 Q 680 216 688 216 L 730 216" fill="none" stroke="var(--diag-edge)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr)" />
+  </g>
+
+  <!-- 3. Elevated cards (Botanical Sage and Warm Linen; zero heavy black blocks) -->
+  <!-- Column 1: Neutral Input Card with Recessed Warm-Linen Payload Well -->
+  <g class="diag-card">
+    <rect x="44" y="70" width="204" height="148" rx="12" fill="var(--diag-node-bg)" stroke="var(--diag-node-stroke)" stroke-width="1.25" />
+    <text x="60" y="97" class="diag-sans" font-size="13.5" font-weight="600" fill="var(--diag-node-fg)">Event Payload</text>
+    <text x="232" y="97" text-anchor="end" class="diag-mono" font-size="12" fill="var(--diag-muted)">json</text>
+    <rect x="58" y="112" width="176" height="92" rx="8" fill="var(--diag-code-bg, var(--diag-sub-bg))" stroke="var(--diag-code-stroke, var(--diag-sub-stroke))" stroke-width="1" />
+    <text x="70" y="137" class="diag-mono" font-size="12" fill="var(--diag-code-fg, var(--diag-sub-fg))">id: "evt_0942"</text>
+    <text x="70" y="162" class="diag-mono" font-size="12" fill="var(--diag-code-fg, var(--diag-sub-fg))">tenant: "core"</text>
+    <text x="70" y="187" class="diag-mono" font-size="12" fill="var(--diag-code-fg, var(--diag-sub-fg))">key: sha256(...)</text>
+  </g>
+
+  <!-- Column 2: Single Primary Focal Card (Botanical Sage) -->
+  <g class="diag-card">
+    <rect x="376" y="70" width="204" height="112" rx="12" fill="var(--diag-focus-bg, var(--diag-green-bg))" stroke="var(--diag-focus-stroke)" stroke-width="1.8" />
+    <rect x="392" y="86" width="106" height="22" rx="6" fill="var(--diag-green-bg)" stroke="var(--diag-green-stroke)" stroke-width="1" />
+    <text x="445" y="101" text-anchor="middle" class="diag-mono" font-size="12" font-weight="600" fill="var(--diag-green-fg)">CORE ENGINE</text>
+    <text x="392" y="132" class="diag-sans" font-size="14" font-weight="600" fill="var(--diag-node-fg)">Evaluate Policy</text>
+    <text x="392" y="154" class="diag-mono" font-size="12" fill="var(--diag-muted)">dedup &amp; auth check</text>
+  </g>
+
+  <!-- Auxiliary Sub Card -->
+  <g>
+    <rect x="386" y="212" width="184" height="42" rx="9" fill="var(--diag-sub-bg)" stroke="var(--diag-sub-stroke)" stroke-width="1.15" />
+    <text x="478" y="238" text-anchor="middle" class="diag-mono" font-size="12" fill="var(--diag-sub-fg)">quota &amp; retryState</text>
+  </g>
+
+  <!-- Column 3: Calm Neutral Cards with Compact Semantic Status Pills -->
+  <g class="diag-card">
+    <rect x="732" y="68" width="204" height="48" rx="10" fill="var(--diag-node-bg)" stroke="var(--diag-node-stroke)" stroke-width="1.25" />
+    <text x="748" y="97" class="diag-sans" font-size="13" font-weight="600" fill="var(--diag-node-fg)">Serve Cache</text>
+    <rect x="850" y="80" width="74" height="24" rx="6" fill="var(--diag-blue-bg)" stroke="var(--diag-blue-stroke)" stroke-width="1" />
+    <text x="887" y="96" text-anchor="middle" class="diag-mono" font-size="12" font-weight="600" fill="var(--diag-blue-fg)">CACHED</text>
+  </g>
+
+  <g class="diag-card">
+    <rect x="732" y="130" width="204" height="48" rx="10" fill="var(--diag-node-bg)" stroke="var(--diag-node-stroke)" stroke-width="1.25" />
+    <text x="748" y="159" class="diag-sans" font-size="13" font-weight="600" fill="var(--diag-node-fg)">Enqueue Job</text>
+    <rect x="850" y="142" width="74" height="24" rx="6" fill="var(--diag-green-bg)" stroke="var(--diag-green-stroke)" stroke-width="1" />
+    <text x="887" y="158" text-anchor="middle" class="diag-mono" font-size="12" font-weight="600" fill="var(--diag-green-fg)">COMMIT</text>
+  </g>
+
+  <g class="diag-card">
+    <rect x="732" y="192" width="204" height="48" rx="10" fill="var(--diag-node-bg)" stroke="var(--diag-node-stroke)" stroke-width="1.25" stroke-dasharray="4 3" />
+    <text x="748" y="221" class="diag-sans" font-size="13" font-weight="600" fill="var(--diag-node-fg)">Drop Request</text>
+    <rect x="850" y="204" width="74" height="24" rx="6" fill="var(--diag-red-bg)" stroke="var(--diag-red-stroke)" stroke-width="1" />
+    <text x="887" y="220" text-anchor="middle" class="diag-mono" font-size="12" font-weight="600" fill="var(--diag-red-fg)">REJECT</text>
+  </g>
+
+  <!-- 4. Dot origins and open-corridor pill-masked edge labels (draw last) -->
+  <g>
+    <circle cx="248" cy="132" r="3.4" fill="var(--diag-edge-strong)" />
+    <circle cx="478" cy="182" r="3.1" fill="var(--diag-edge)" />
+    <circle cx="580" cy="154" r="3.4" fill="var(--diag-edge-strong)" />
+    <circle cx="680" cy="154" r="2.8" fill="var(--diag-edge-strong)" />
+
+    <rect x="284" y="120" width="56" height="24" rx="5" fill="var(--diag-label-bg)" />
+    <text x="312" y="136" text-anchor="middle" class="diag-mono" font-size="12" fill="var(--diag-label-fg)">event</text>
+
+    <rect x="614" y="142" width="52" height="24" rx="5" fill="var(--diag-label-bg)" />
+    <text x="640" y="158" text-anchor="middle" class="diag-mono" font-size="12" fill="var(--diag-label-fg)">route</text>
+  </g>
+</svg>

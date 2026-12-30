@@ -10,11 +10,12 @@
   "plugins": [
     {
       "name": "tory-skills",
-      "description": "Collection of engineering workflow skills including Pixel PR Reels.",
+      "description": "Collection of engineering workflow skills including Pixel PR Reels and Folio Design.",
       "source": "./",
       "strict": false,
       "skills": [
-        "./skills/pixel-pr-reels"
+        "./skills/pixel-pr-reels",
+        "./skills/folio-design"
       ]
     }
   ]

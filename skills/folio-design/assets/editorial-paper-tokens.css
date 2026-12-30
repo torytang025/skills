@@ -1,0 +1,145 @@
+/* Editorial Paper Diagram Theme Tokens (--diag-*)
+ * Default Palette: Botanical Sage & Warm Linen (暖亚麻 + 苔藓绿 · 森系档案馆风)
+ * Drop into global CSS (e.g., globals.css) to render inline SVGs across Light & Dark themes.
+ */
+
+:root {
+  --diag-bg: hsl(42 22% 97%);
+  --diag-dot: hsl(34 10% 22% / 0.10);
+  --diag-fg: hsl(30 10% 18%);
+  --diag-muted: hsl(32 7% 46%);
+  --diag-band: hsl(40 16% 94%);
+  --diag-band-border: hsl(36 11% 80%);
+
+  /* Default elevated & auxiliary cards */
+  --diag-node-bg: hsl(42 35% 99.5%);
+  --diag-node-stroke: hsl(36 11% 82%);
+  --diag-node-fg: hsl(30 10% 18%);
+
+  --diag-sub-bg: hsl(40 18% 95%);
+  --diag-sub-stroke: hsl(36 10% 83%);
+  --diag-sub-fg: hsl(30 8% 34%);
+
+  /* Recessed Warm Linen code / struct well (same recessed polarity in Light & Dark) */
+  --diag-code-bg: hsl(38 16% 92%);
+  --diag-code-stroke: hsl(36 12% 80%);
+  --diag-code-fg: hsl(30 12% 24%);
+
+  /* Single Primary Focal Stage: Botanical Sage */
+  --diag-focus-bg: hsl(152 24% 96.5%);
+  --diag-focus-stroke: hsl(154 28% 40%);
+
+  /* Optional legacy / explicit dark terminal container (avoid large dark slabs in Light flowcharts) */
+  --diag-hero-bg: hsl(30 10% 22%);
+  --diag-hero-stroke: hsl(32 10% 30%);
+  --diag-hero-title: hsl(40 24% 94%);
+  --diag-hero-inner-bg: hsl(30 9% 28%);
+  --diag-hero-inner-stroke: hsl(32 10% 38%);
+  --diag-hero-inner-fg: hsl(40 18% 90%);
+
+  /* Restrained archival Morandi semantic status pills */
+  --diag-blue-bg: hsl(204 32% 93.5%);
+  --diag-blue-stroke: hsl(204 24% 74%);
+  --diag-blue-fg: hsl(206 36% 30%);
+
+  --diag-green-bg: hsl(152 26% 92%);
+  --diag-green-stroke: hsl(152 22% 69%);
+  --diag-green-fg: hsl(154 34% 26%);
+
+  --diag-red-bg: hsl(12 36% 94%);
+  --diag-red-stroke: hsl(12 28% 74%);
+  --diag-red-fg: hsl(12 38% 35%);
+
+  --diag-purple-bg: hsl(268 24% 94%);
+  --diag-purple-stroke: hsl(268 20% 74%);
+  --diag-purple-fg: hsl(268 28% 34%);
+
+  --diag-amber-bg: hsl(38 40% 92.5%);
+  --diag-amber-stroke: hsl(36 30% 70%);
+  --diag-amber-fg: hsl(34 40% 30%);
+
+  /* Connectors & edge-label masks */
+  --diag-edge: hsl(32 8% 52%);
+  --diag-edge-strong: hsl(154 24% 38%);
+  --diag-edge-muted: hsl(34 8% 68%);
+
+  --diag-label-bg: hsl(42 22% 97%);
+  --diag-label-fg: hsl(30 8% 36%);
+  --diag-shadow: hsl(30 14% 16% / 0.06);
+}
+
+.dark,
+[data-theme="dark"] {
+  --diag-bg: hsl(30 6% 10%);
+  --diag-dot: hsl(40 16% 90% / 0.09);
+  --diag-fg: hsl(40 14% 92%);
+  --diag-muted: hsl(34 6% 60%);
+  --diag-band: hsl(30 6% 12.5%);
+  --diag-band-border: hsl(32 6% 24%);
+
+  --diag-node-bg: hsl(30 6% 16.5%);
+  --diag-node-stroke: hsl(32 6% 27%);
+  --diag-node-fg: hsl(40 14% 92%);
+
+  --diag-sub-bg: hsl(30 6% 14%);
+  --diag-sub-stroke: hsl(32 6% 23%);
+  --diag-sub-fg: hsl(36 8% 76%);
+
+  --diag-code-bg: hsl(30 7% 11.5%);
+  --diag-code-stroke: hsl(34 7% 22%);
+  --diag-code-fg: hsl(38 14% 84%);
+
+  --diag-focus-bg: hsl(154 18% 17.5%);
+  --diag-focus-stroke: hsl(152 38% 58%);
+
+  --diag-hero-bg: hsl(30 8% 8%);
+  --diag-hero-stroke: hsl(34 14% 32%);
+  --diag-hero-title: hsl(40 20% 93%);
+  --diag-hero-inner-bg: hsl(30 7% 12.5%);
+  --diag-hero-inner-stroke: hsl(32 8% 24%);
+  --diag-hero-inner-fg: hsl(38 16% 87%);
+
+  --diag-blue-bg: hsl(206 24% 20%);
+  --diag-blue-stroke: hsl(206 28% 42%);
+  --diag-blue-fg: hsl(204 52% 82%);
+
+  --diag-green-bg: hsl(154 22% 18.5%);
+  --diag-green-stroke: hsl(152 24% 40%);
+  --diag-green-fg: hsl(150 40% 80%);
+
+  --diag-red-bg: hsl(12 24% 20%);
+  --diag-red-stroke: hsl(12 30% 44%);
+  --diag-red-fg: hsl(14 48% 82%);
+
+  --diag-purple-bg: hsl(270 18% 21%);
+  --diag-purple-stroke: hsl(268 24% 44%);
+  --diag-purple-fg: hsl(268 38% 83%);
+
+  --diag-amber-bg: hsl(36 24% 19.5%);
+  --diag-amber-stroke: hsl(36 30% 42%);
+  --diag-amber-fg: hsl(38 50% 80%);
+
+  --diag-edge: hsl(34 7% 54%);
+  --diag-edge-strong: hsl(152 34% 60%);
+  --diag-edge-muted: hsl(32 6% 38%);
+
+  --diag-label-bg: hsl(30 6% 10%);
+  --diag-label-fg: hsl(36 8% 76%);
+  --diag-shadow: hsl(0 0% 0% / 0.34);
+}
+
+.diag-sans {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+}
+
+.diag-mono {
+  font-family: "JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+}
+
+.diag-serif {
+  font-family: "Newsreader", Georgia, "Times New Roman", "Songti SC", serif;
+}
+
+.diag-card {
+  filter: drop-shadow(0 2px 4px var(--diag-shadow));
+}
