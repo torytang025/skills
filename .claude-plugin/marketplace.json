@@ -5,17 +5,18 @@
   },
   "metadata": {
     "description": "Reusable AI Agent Skills for daily engineering workflows.",
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   "plugins": [
     {
       "name": "tory-skills",
-      "description": "Collection of engineering workflow skills including Pixel PR Reels and Folio Design.",
+      "description": "Collection of engineering workflow skills including Pixel PR Reels, Folio Design, and Folio Video Studio.",
       "source": "./",
       "strict": false,
       "skills": [
         "./skills/pixel-pr-reels",
-        "./skills/folio-design"
+        "./skills/folio-design",
+        "./skills/folio-video-studio"
       ]
     }
   ]

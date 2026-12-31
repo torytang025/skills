@@ -1,0 +1,72 @@
+{
+  "meta": {
+    "layout": "landscape-stage",
+    "theme": "light",
+    "eyebrow": "ENGINEERING DEMO · WEB & CLI WORKFLOW",
+    "title": "Gray-Release Routing & Live Canary Verification",
+    "subtitle": "Web console + terminal walkthrough explaining rule evaluation and canary traffic shift",
+    "device_label": "DESKTOP BROWSER · 1920×1080",
+    "footer_right": "FOLIO EDITORIAL · 1920×1080 · 30FPS",
+    "intro": {
+      "enabled": true,
+      "duration": 2.0,
+      "badge": { "label": "FEATURE WALKTHROUGH", "tone": "sage" }
+    },
+    "outro": {
+      "enabled": true,
+      "duration": 2.0,
+      "badge": { "label": "CANARY VERIFIED", "tone": "sage" },
+      "headline": "Canary Routing Verified",
+      "log_lines": [
+        "namespace : routing.decider.gray",
+        "target    : /v2/hosted/checkout (canary hit)",
+        "checks    : HTTP 200 | x-route-version: v2 | zero console errors"
+      ]
+    }
+  },
+  "source": {
+    "video": "/tmp/demo/raw_web.mp4",
+    "trim_start": 0.0,
+    "trim_end": 24.0,
+    "freeze_tail_sec": 1.5,
+    "blurs": []
+  },
+  "segments": [
+    {
+      "t0": 0.0,
+      "t1": 8.0,
+      "title": "Inspect Active Routing Config",
+      "desc": "Query current gray-release rule set and confirm baseline merchant routing.",
+      "pill": { "label": "INSPECT", "tone": "blue" },
+      "log_title": "CLI QUERY & BASELINE STATE",
+      "log_lines": [
+        { "key": "command", "value": "cli config get --namespace routing.decider --key hosted_page" },
+        { "key": "baseline", "value": "enabled_keys=[default] | canary_merchants=[] -> legacy_route" }
+      ]
+    },
+    {
+      "t0": 8.0,
+      "t1": 16.5,
+      "title": "Apply Canary Allowlist Rule",
+      "desc": "Add test merchant ID to canary rule and deploy config to staging environment.",
+      "pill": { "label": "DEPLOY STAGING", "tone": "amber" },
+      "log_title": "CONFIG PATCH & DEPLOYMENT",
+      "log_lines": [
+        { "key": "patch", "value": "canary_merchants += [M_TEST_001] (read-only sandbox account)" },
+        { "key": "deploy", "value": "staging-cluster-01 revision #418 synced in 1.4s" }
+      ]
+    },
+    {
+      "t0": 16.5,
+      "t1": 25.5,
+      "title": "Verify Live Redirect to v2 Page",
+      "desc": "Reload hosted page and verify v2 bundle renders with matching response header.",
+      "pill": { "label": "ROUTE HIT", "tone": "sage" },
+      "log_title": "BROWSER & NETWORK ASSERTION",
+      "log_lines": [
+        { "key": "location", "value": "GET /v2/hosted/checkout -> 200 OK (x-route-version: v2)" },
+        { "key": "assertion", "value": "Primary form mounted cleanly, zero runtime errors -> PASS" }
+      ]
+    }
+  ]
+}

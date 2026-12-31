@@ -1,0 +1,80 @@
+{
+  "meta": {
+    "layout": "portrait-split",
+    "theme": "light",
+    "eyebrow": "MOBILE E2E · LIVE VERIFICATION",
+    "title": "Wallet Entry Automated Verification",
+    "device_label": "ANDROID PHYSICAL · 1080×2424",
+    "show_timestamps": true,
+    "show_privacy_badge": true,
+    "outro": {
+      "enabled": true,
+      "duration": 2.0,
+      "badge": { "label": "PASS", "tone": "sage" },
+      "headline": "End-to-End Verification Complete",
+      "log_lines": [
+        "runner    : Midscene Android (zero-key local proxy)",
+        "source    : raw.mp4 (trimmed 7.5s -> 40.0s + 2.0s freeze tail)",
+        "masks     : handle @16.0-21.0s | balance & refund @31.3-34.5s",
+        "assertion : aiAssert(wallet_home_visible) => PASS"
+      ]
+    }
+  },
+  "source": {
+    "video": "/tmp/demo/raw_mobile.mp4",
+    "trim_start": 7.5,
+    "trim_end": 40.0,
+    "freeze_tail_sec": 2.0,
+    "blurs": [
+      "30,385,410,60@16.0-21.0",
+      "370,400,280,115@31.3-34.5",
+      "575,860,375,65@31.3-34.5"
+    ]
+  },
+  "segments": [
+    {
+      "t0": 0.0,
+      "t1": 15.5,
+      "title": "Launch App & Open Profile",
+      "pill": { "label": "LAUNCH", "tone": "blue" },
+      "log_title": "MIDSCENE TRACE",
+      "log_lines": [
+        { "key": "aiTap", "value": "Bottom-right Profile tab -> tap(972, 2301)" },
+        { "key": "trim", "value": "Removed 0.0s-7.5s launcher idle" }
+      ]
+    },
+    {
+      "t0": 15.5,
+      "t1": 20.8,
+      "title": "Open Top-Right Menu",
+      "pill": { "label": "NAVIGATE", "tone": "purple" },
+      "log_title": "MIDSCENE TRACE & MASK",
+      "log_lines": [
+        { "key": "aiTap", "value": "Top-right hamburger icon -> tap(1004, 205)" },
+        { "key": "mask", "value": "handle boxblur(30,385,410,60) @16.0-21.0s" }
+      ]
+    },
+    {
+      "t0": 20.8,
+      "t1": 31.5,
+      "title": "Enter Wallet from Drawer",
+      "pill": { "label": "ROUTE", "tone": "amber" },
+      "log_title": "MIDSCENE TRACE",
+      "log_lines": [
+        { "key": "aiTap", "value": "Top drawer item Wallet -> tap(378, 310)" },
+        { "key": "mode", "value": "Read-only verification — zero write mutations" }
+      ]
+    },
+    {
+      "t0": 31.5,
+      "t1": 34.5,
+      "title": "Verify Wallet Home & Mask Balances",
+      "pill": { "label": "PASS", "tone": "sage" },
+      "log_title": "ASSERTION & MASK",
+      "log_lines": [
+        { "key": "aiAssert", "value": "Wallet header, balance module & ledger visible -> PASS" },
+        { "key": "mask", "value": "balance & refund active @31.3-34.5s (+2.0s freeze tail)" }
+      ]
+    }
+  ]
+}

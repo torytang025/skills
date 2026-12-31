@@ -1,17 +1,13 @@
 ---
 name: folio-design
 description: >-
-  Folio Design — Editorial Paper (杂志编辑风) visual design and engineering system for technical
-  article covers (16:9 static raster) and dual-theme inline SVG diagrams (architecture, data
-  structures, diffs, multi-stage pipelines, flowcharts) with Light/Dark --diag-* CSS tokens,
-  automated SVG linting, and dual-theme visual QA rendering. Domain-agnostic across backend,
-  infra, AI, product, and frontend writing. Use whenever the user asks to create or style article
-  covers, technical diagrams, architecture graphs, flowcharts, comparison visuals, or CMS diagram
-  blocks in Folio / Editorial Paper style ("封面图", "文章封面", "技术配图", "流程图", "架构图",
-  "杂志编辑风", "Folio", "Editorial Paper", "双主题 SVG", "博客插图"). Not for raw software
-  UI/IDE screenshots (keep those as raster PNG/WebP) or artistic photography.
+  Folio Design — Editorial Paper (杂志编辑风) visual system for 16:9 article covers and dual-theme
+  inline SVG diagrams (--diag-* Light/Dark tokens, linting, QA rendering). Use when creating or
+  styling article covers, architecture graphs, flowcharts, comparison visuals, or CMS diagrams
+  ("封面图", "文章封面", "技术配图", "流程图", "架构图", "杂志编辑风", "Folio", "Editorial Paper",
+  "双主题 SVG", "博客插图"). Not for raw UI/IDE screenshots or photography.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Folio Design
@@ -43,7 +39,7 @@ Core rules (every cover must satisfy all five):
    - *Subtitle*: concise warm-gray sans-serif takeaway line.
 5. **Visual centerpiece (lower-center or right)**: Elevated crisp warm-linen cards with hairline borders and soft shadow, **restrained Botanical Sage focal highlight**, recessed warm-linen code/JSON wells (or at most 1 compact muted charcoal snippet only when depicting a literal terminal), muted archival Morandi accents (botanical sage, dusty sky blue, muted terracotta-coral, warm oat/amber), and thin hairline connectors with dot origins (`●───▶`).
 
-Generate the cover using any available image-generation tool or model, always providing a concise `alt` description of the concrete mechanism depicted (English by default unless the user asks for Chinese metadata).
+Generate the cover using the available image-generation tool (any available image-generation tool or model), always providing a concise `alt` description of the concrete mechanism depicted (English by default unless the user asks for Chinese metadata).
 
 ## Step 2B: Technical Diagram Workflow (Inline SVG / Mermaid)
 
@@ -101,7 +97,7 @@ Visually inspect the rendered **Light** and **Dark** PNGs directly to confirm:
 ### For Article Covers
 Visually inspect the generated 16:9 image directly to confirm:
 - Zero spelling errors, mangled code tokens, or broken arrows.
-- Warm `#F7F5F0` dot-grid canvas with crisp editorial serif title and dark hero card contrast.
+- Warm `#F7F5F0` dot-grid canvas with crisp editorial serif title, elevated warm-linen cards, and restrained Botanical Sage focal contrast.
 - Legible hierarchy even at `256×144` thumbnail scale.
 
 ## Step 4: Delivery & Optional CMS Integration
