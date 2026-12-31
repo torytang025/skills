@@ -70,9 +70,15 @@ Covers establish the Editorial Paper identity from full-width hero view down to 
 - Compose with elevated crisp warm-ivory cards (`#FFFDF9`), **recessed warm-linen code/struct wells (`#EAE6DD`)**, **one Botanical Sage (`#4B7A62` border + soft sage wash) focal highlight card**, restrained archival Morandi status pills (dusty sky blue, sage green, muted terracotta-rose, warm oat), and thin hairline connectors starting from small circular dot origins (`●───▶`) with open chevron tips.
 - Avoid: heavy oversized black slabs that break warm-linen harmony, abstract swirls, neon cyberpunk glow, decorative stock gradients, 3D glassmorphism blobs, or emoji-heavy slide layouts.
 
+### Deterministic Vector Cover Renderer (`scripts/render_cover_16x9.py`)
+
+For zero-typo covers (or code-only environments without an image generator), render directly at 2× DPR via Headless Chromium:
+- **Presets (`--preset`)**: `16x9` (`1344×756`, default), `github-og` (`1280×640`), `readme-banner` (`1200×300`), with `--scale 2` (default) or `--scale 1` and `.png`/`.jpg` output.
+- **Right visual slot**: `--diagram-svg <path>`, `--art <modular-stack|signal-routing|diagnostic-prism|path>` (wordless Editorial plates blended into `#F7F5F0` via `mix-blend-mode: multiply` + radial feather mask), or `--spec-json` (`cards` / `stats`).
+
 ### Image-Generation Prompt Blueprint
 
-Assemble prompts using this concrete structure before calling any image-generation tool or model:
+Assemble prompts using this concrete structure before calling `image-generator` or any image model:
 
 ```text
 Editorial magazine technical illustration in warm minimalist Editorial Paper (Botanical Sage & Warm Linen) style, full-bleed 16:9 aspect ratio (1344x756), zero outer frame or border.

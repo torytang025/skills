@@ -1,0 +1,95 @@
+<svg viewBox="0 0 960 332" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="End-to-end latency breakdown comparing baseline versus optimized stages alongside three KPI summary cards">
+  <defs>
+    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="var(--diag-dot)" />
+    </pattern>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1.2 1.8 L 8.4 5 L 1.2 8.2" fill="none" stroke="var(--diag-edge)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="arr-strong" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1.2 1.8 L 8.4 5 L 1.2 8.2" fill="none" stroke="var(--diag-edge-strong)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="arr-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1.2 1.8 L 8.4 5 L 1.2 8.2" fill="none" stroke="var(--diag-edge-muted)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+  </defs>
+
+  <!-- 0. Dot-grid backdrop -->
+  <rect x="0" y="0" width="960" height="332" rx="10" fill="url(#dots)" />
+
+  <!-- 1. Stage bands -->
+  <g>
+    <rect x="24" y="22" width="612" height="288" rx="12" fill="var(--diag-band)" stroke="var(--diag-band-border)" stroke-width="1.2" stroke-dasharray="5 4" />
+    <text x="42" y="46" class="diag-mono" font-size="12" font-weight="600" fill="var(--diag-muted)">STAGE LATENCY BREAKDOWN (P95 · MS)</text>
+
+    <rect x="668" y="22" width="268" height="288" rx="12" fill="var(--diag-band)" stroke="var(--diag-band-border)" stroke-width="1.2" stroke-dasharray="5 4" />
+    <text x="686" y="46" class="diag-mono" font-size="12" font-weight="600" fill="var(--diag-muted)">VERIFIED OUTCOME</text>
+  </g>
+
+  <!-- 2. Connector from breakdown panel to hero KPI -->
+  <g>
+    <path d="M 616 112 L 686 112" fill="none" stroke="var(--diag-edge-strong)" stroke-width="1.7" marker-end="url(#arr-strong)" />
+  </g>
+
+  <!-- 3. Cards -->
+  <!-- Main Breakdown Card -->
+  <g class="diag-card">
+    <rect x="44" y="64" width="572" height="226" rx="12" fill="var(--diag-node-bg)" stroke="var(--diag-node-stroke)" stroke-width="1.25" />
+
+    <!-- Legend -->
+    <rect x="64" y="82" width="14" height="10" rx="3" fill="var(--diag-sub-bg)" stroke="var(--diag-sub-stroke)" stroke-width="1" />
+    <text x="86" y="91" class="diag-mono" font-size="12" fill="var(--diag-muted)">Baseline (312 ms)</text>
+    <rect x="234" y="82" width="14" height="10" rx="3" fill="var(--diag-green-bg)" stroke="var(--diag-focus-stroke)" stroke-width="1.2" />
+    <text x="256" y="91" class="diag-mono" font-size="12" fill="var(--diag-green-fg)">Optimized (180 ms)</text>
+
+    <!-- Row 1: Container Init -->
+    <text x="64" y="128" class="diag-sans" font-size="13" font-weight="600" fill="var(--diag-node-fg)">Container Init</text>
+    <rect x="196" y="114" width="248" height="10" rx="4" fill="var(--diag-sub-bg)" stroke="var(--diag-sub-stroke)" stroke-width="1" />
+    <rect x="196" y="128" width="140" height="10" rx="4" fill="var(--diag-green-bg)" stroke="var(--diag-focus-stroke)" stroke-width="1.2" />
+    <text x="596" y="131" text-anchor="end" class="diag-mono" font-size="12" fill="var(--diag-muted)">92 -&gt; 52 ms</text>
+
+    <!-- Row 2: Auth & Session -->
+    <text x="64" y="176" class="diag-sans" font-size="13" font-weight="600" fill="var(--diag-node-fg)">Auth &amp; Session</text>
+    <rect x="196" y="162" width="224" height="10" rx="4" fill="var(--diag-sub-bg)" stroke="var(--diag-sub-stroke)" stroke-width="1" />
+    <rect x="196" y="176" width="108" height="10" rx="4" fill="var(--diag-green-bg)" stroke="var(--diag-focus-stroke)" stroke-width="1.2" />
+    <text x="596" y="179" text-anchor="end" class="diag-mono" font-size="12" fill="var(--diag-muted)">84 -&gt; 40 ms</text>
+
+    <!-- Row 3: Data Fetch -->
+    <text x="64" y="224" class="diag-sans" font-size="13" font-weight="600" fill="var(--diag-node-fg)">Parallel Fetch</text>
+    <rect x="196" y="210" width="258" height="10" rx="4" fill="var(--diag-sub-bg)" stroke="var(--diag-sub-stroke)" stroke-width="1" />
+    <rect x="196" y="224" width="152" height="10" rx="4" fill="var(--diag-green-bg)" stroke="var(--diag-focus-stroke)" stroke-width="1.2" />
+    <text x="596" y="227" text-anchor="end" class="diag-mono" font-size="12" fill="var(--diag-muted)">96 -&gt; 56 ms</text>
+
+    <!-- Row 4: First Paint -->
+    <text x="64" y="270" class="diag-sans" font-size="13" font-weight="600" fill="var(--diag-node-fg)">First Paint</text>
+    <rect x="196" y="256" width="110" height="10" rx="4" fill="var(--diag-sub-bg)" stroke="var(--diag-sub-stroke)" stroke-width="1" />
+    <rect x="196" y="270" width="88" height="10" rx="4" fill="var(--diag-green-bg)" stroke="var(--diag-focus-stroke)" stroke-width="1.2" />
+    <text x="596" y="273" text-anchor="end" class="diag-mono" font-size="12" fill="var(--diag-muted)">40 -&gt; 32 ms</text>
+  </g>
+
+  <!-- Right KPI Stack: 1 Sage Focus + 2 Neutral -->
+  <g class="diag-card">
+    <rect x="688" y="64" width="228" height="92" rx="12" fill="var(--diag-focus-bg, var(--diag-green-bg))" stroke="var(--diag-focus-stroke)" stroke-width="1.8" />
+    <text x="706" y="88" class="diag-mono" font-size="12" font-weight="600" fill="var(--diag-green-fg)">PRIMARY GAIN</text>
+    <text x="706" y="124" class="diag-serif" font-size="28" font-weight="700" fill="var(--diag-node-fg)">-42%</text>
+    <text x="786" y="124" class="diag-mono" font-size="12" fill="var(--diag-muted)">-132 ms P95</text>
+    <text x="706" y="144" class="diag-sans" font-size="12" fill="var(--diag-muted)">Warm bundle + single hop</text>
+  </g>
+
+  <g class="diag-card">
+    <rect x="688" y="170" width="228" height="54" rx="10" fill="var(--diag-node-bg)" stroke="var(--diag-node-stroke)" stroke-width="1.25" />
+    <text x="706" y="194" class="diag-sans" font-size="13" font-weight="600" fill="var(--diag-node-fg)">3 -&gt; 1 Round Trips</text>
+    <text x="706" y="213" class="diag-mono" font-size="12" fill="var(--diag-muted)">aggregated bootstrap API</text>
+  </g>
+
+  <g class="diag-card">
+    <rect x="688" y="236" width="228" height="54" rx="10" fill="var(--diag-node-bg)" stroke="var(--diag-node-stroke)" stroke-width="1.25" />
+    <text x="706" y="260" class="diag-sans" font-size="13" font-weight="600" fill="var(--diag-node-fg)">99.98% Availability</text>
+    <text x="706" y="279" class="diag-mono" font-size="12" fill="var(--diag-muted)">0 P0 regressions in rollout</text>
+  </g>
+
+  <!-- 4. Dot origin -->
+  <g>
+    <circle cx="616" cy="112" r="3.4" fill="var(--diag-edge-strong)" />
+  </g>
+</svg>

@@ -2,6 +2,19 @@
 
 Copy-ready SVG primitives for building crisp, dual-theme technical diagrams that pass `scripts/validate_svg.py` and render cleanly in both Light and Dark themes.
 
+## 0. Golden Reference Matrix (Start From the Closest Master)
+
+Prefer adapting the closest verified master in `examples/` instead of computing coordinates from a blank canvas:
+
+| Diagram Type | Master File | Key Primitives |
+| :--- | :--- | :--- |
+| Multi-stage pipeline & fan-out | [../examples/sample-pipeline.svg](../examples/sample-pipeline.svg) | 3 dashed swimlanes, code well, `1→3` orthogonal fan-out |
+| Layered architecture | [../examples/layered-architecture.svg](../examples/layered-architecture.svg) | 4 horizontal layers, single Sage core layer |
+| Two-phase sequence | [../examples/two-phase-sequence.svg](../examples/two-phase-sequence.svg) | Lifelines, phase bands, request/callback edges |
+| State machine | [../examples/state-machine.svg](../examples/state-machine.svg) | State transitions + bottom guard-fail channel |
+| Twin-column comparison | [../examples/twin-column-comparison.svg](../examples/twin-column-comparison.svg) | Aligned side-by-side comparison columns |
+| Latency breakdown | [../examples/latency-breakdown.svg](../examples/latency-breakdown.svg) | Horizontal waterfall spans + bottleneck highlight |
+
 ---
 
 ## 1. Required `<defs>`: Dot Grid & Open-Chevron Markers

@@ -1,0 +1,103 @@
+<svg viewBox="0 0 960 368" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Twin-column Before versus After architecture comparison showing migration from fragmented legacy to unified target">
+  <defs>
+    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="var(--diag-dot)" />
+    </pattern>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1.2 1.8 L 8.4 5 L 1.2 8.2" fill="none" stroke="var(--diag-edge)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="arr-strong" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1.2 1.8 L 8.4 5 L 1.2 8.2" fill="none" stroke="var(--diag-edge-strong)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="arr-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1.2 1.8 L 8.4 5 L 1.2 8.2" fill="none" stroke="var(--diag-edge-muted)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+  </defs>
+
+  <!-- 0. Dot-grid backdrop -->
+  <rect x="0" y="0" width="960" height="368" rx="10" fill="url(#dots)" />
+
+  <!-- 1. Twin-column bands -->
+  <g>
+    <rect x="24" y="22" width="394" height="324" rx="12" fill="var(--diag-band)" stroke="var(--diag-band-border)" stroke-width="1.2" stroke-dasharray="5 4" />
+    <text x="42" y="46" class="diag-mono" font-size="12" font-weight="600" fill="var(--diag-muted)">BEFORE · LEGACY FRAGMENTATION</text>
+
+    <rect x="542" y="22" width="394" height="324" rx="12" fill="var(--diag-band)" stroke="var(--diag-band-border)" stroke-width="1.2" stroke-dasharray="5 4" />
+    <text x="560" y="46" class="diag-mono" font-size="12" font-weight="600" fill="var(--diag-muted)">AFTER · UNIFIED ARCHITECTURE</text>
+  </g>
+
+  <!-- 2. Open-corridor migration connectors (124px corridor) -->
+  <g>
+    <path d="M 398 106 L 560 106" fill="none" stroke="var(--diag-edge)" stroke-width="1.5" marker-end="url(#arr)" />
+    <path d="M 398 198 L 560 198" fill="none" stroke="var(--diag-edge-strong)" stroke-width="1.8" marker-end="url(#arr-strong)" />
+    <path d="M 398 290 L 560 290" fill="none" stroke="var(--diag-edge)" stroke-width="1.5" marker-end="url(#arr)" />
+  </g>
+
+  <!-- 3. Aligned Left (Before) and Right (After) rows -->
+  <!-- Row 1 -->
+  <g class="diag-card">
+    <rect x="44" y="68" width="354" height="76" rx="10" fill="var(--diag-node-bg)" stroke="var(--diag-node-stroke)" stroke-width="1.2" stroke-dasharray="4 3" />
+    <text x="60" y="96" class="diag-sans" font-size="13.5" font-weight="600" fill="var(--diag-node-fg)">Per-App Forked Entry</text>
+    <text x="60" y="118" class="diag-mono" font-size="12" fill="var(--diag-muted)">3 diverged codebases · manual sync</text>
+    <rect x="308" y="80" width="76" height="22" rx="6" fill="var(--diag-amber-bg)" stroke="var(--diag-amber-stroke)" stroke-width="1" />
+    <text x="346" y="95" text-anchor="middle" class="diag-mono" font-size="12" font-weight="600" fill="var(--diag-amber-fg)">DRIFT</text>
+  </g>
+
+  <g class="diag-card">
+    <rect x="562" y="68" width="354" height="76" rx="10" fill="var(--diag-node-bg)" stroke="var(--diag-node-stroke)" stroke-width="1.25" />
+    <text x="578" y="96" class="diag-sans" font-size="13.5" font-weight="600" fill="var(--diag-node-fg)">Config-Driven Thin Shell</text>
+    <text x="578" y="118" class="diag-mono" font-size="12" fill="var(--diag-muted)">single workspace · token themed</text>
+    <rect x="826" y="80" width="76" height="22" rx="6" fill="var(--diag-blue-bg)" stroke="var(--diag-blue-stroke)" stroke-width="1" />
+    <text x="864" y="95" text-anchor="middle" class="diag-mono" font-size="12" font-weight="600" fill="var(--diag-blue-fg)">REUSE</text>
+  </g>
+
+  <!-- Row 2 (Primary Focal Transformation) -->
+  <g class="diag-card">
+    <rect x="44" y="160" width="354" height="76" rx="10" fill="var(--diag-node-bg)" stroke="var(--diag-node-stroke)" stroke-width="1.2" stroke-dasharray="4 3" />
+    <text x="60" y="188" class="diag-sans" font-size="13.5" font-weight="600" fill="var(--diag-node-fg)">BFF Waterfall &amp; Polling</text>
+    <text x="60" y="210" class="diag-mono" font-size="12" fill="var(--diag-muted)">4 serial hops · 312 ms P95</text>
+    <rect x="304" y="172" width="80" height="22" rx="6" fill="var(--diag-red-bg)" stroke="var(--diag-red-stroke)" stroke-width="1" />
+    <text x="344" y="187" text-anchor="middle" class="diag-mono" font-size="12" font-weight="600" fill="var(--diag-red-fg)">SLOW</text>
+  </g>
+
+  <g class="diag-card">
+    <rect x="562" y="160" width="354" height="76" rx="12" fill="var(--diag-focus-bg, var(--diag-green-bg))" stroke="var(--diag-focus-stroke)" stroke-width="1.8" />
+    <text x="578" y="188" class="diag-sans" font-size="14" font-weight="600" fill="var(--diag-node-fg)">Single-Endpoint Core Engine</text>
+    <text x="578" y="210" class="diag-mono" font-size="12" fill="var(--diag-muted)">1 aggregated call · 180 ms P95</text>
+    <rect x="818" y="172" width="84" height="22" rx="6" fill="var(--diag-green-bg)" stroke="var(--diag-green-stroke)" stroke-width="1" />
+    <text x="860" y="187" text-anchor="middle" class="diag-mono" font-size="12" font-weight="600" fill="var(--diag-green-fg)">-42% P95</text>
+  </g>
+
+  <!-- Row 3 -->
+  <g class="diag-card">
+    <rect x="44" y="252" width="354" height="76" rx="10" fill="var(--diag-node-bg)" stroke="var(--diag-node-stroke)" stroke-width="1.2" stroke-dasharray="4 3" />
+    <text x="60" y="280" class="diag-sans" font-size="13.5" font-weight="600" fill="var(--diag-node-fg)">Implicit Global Hooks</text>
+    <text x="60" y="302" class="diag-mono" font-size="12" fill="var(--diag-muted)">fragile iframe proxy · untestable</text>
+    <rect x="300" y="264" width="84" height="22" rx="6" fill="var(--diag-red-bg)" stroke="var(--diag-red-stroke)" stroke-width="1" />
+    <text x="342" y="279" text-anchor="middle" class="diag-mono" font-size="12" font-weight="600" fill="var(--diag-red-fg)">COUPLED</text>
+  </g>
+
+  <g class="diag-card">
+    <rect x="562" y="252" width="354" height="76" rx="10" fill="var(--diag-node-bg)" stroke="var(--diag-node-stroke)" stroke-width="1.25" />
+    <text x="578" y="280" class="diag-sans" font-size="13.5" font-weight="600" fill="var(--diag-node-fg)">Versioned Typed Channel</text>
+    <text x="578" y="302" class="diag-mono" font-size="12" fill="var(--diag-muted)">strict schema · deterministic tests</text>
+    <rect x="822" y="264" width="80" height="22" rx="6" fill="var(--diag-green-bg)" stroke="var(--diag-green-stroke)" stroke-width="1" />
+    <text x="862" y="279" text-anchor="middle" class="diag-mono" font-size="12" font-weight="600" fill="var(--diag-green-fg)">VERIFIED</text>
+  </g>
+
+  <!-- 4. Dot origins & corridor pill masks -->
+  <g>
+    <circle cx="398" cy="106" r="3.0" fill="var(--diag-edge)" />
+    <circle cx="398" cy="198" r="3.4" fill="var(--diag-edge-strong)" />
+    <circle cx="398" cy="290" r="3.0" fill="var(--diag-edge)" />
+
+    <rect x="444" y="95" width="72" height="22" rx="5" fill="var(--diag-label-bg)" />
+    <text x="480" y="110" text-anchor="middle" class="diag-mono" font-size="12" fill="var(--diag-label-fg)">unify</text>
+
+    <rect x="438" y="187" width="84" height="22" rx="5" fill="var(--diag-label-bg)" />
+    <text x="480" y="202" text-anchor="middle" class="diag-mono" font-size="12" fill="var(--diag-green-fg)">collapse</text>
+
+    <rect x="440" y="279" width="80" height="22" rx="5" fill="var(--diag-label-bg)" />
+    <text x="480" y="294" text-anchor="middle" class="diag-mono" font-size="12" fill="var(--diag-label-fg)">isolate</text>
+  </g>
+</svg>

@@ -7,7 +7,7 @@ description: >-
   ("封面图", "文章封面", "技术配图", "流程图", "架构图", "杂志编辑风", "Folio", "Editorial Paper",
   "双主题 SVG", "博客插图"). Not for raw UI/IDE screenshots or photography.
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Folio Design
@@ -39,11 +39,22 @@ Core rules (every cover must satisfy all five):
    - *Subtitle*: concise warm-gray sans-serif takeaway line.
 5. **Visual centerpiece (lower-center or right)**: Elevated crisp warm-linen cards with hairline borders and soft shadow, **restrained Botanical Sage focal highlight**, recessed warm-linen code/JSON wells (or at most 1 compact muted charcoal snippet only when depicting a literal terminal), muted archival Morandi accents (botanical sage, dusty sky blue, muted terracotta-coral, warm oat/amber), and thin hairline connectors with dot origins (`●───▶`).
 
-Generate the cover using the available image-generation tool (any available image-generation tool or model), always providing a concise `alt` description of the concrete mechanism depicted (English by default unless the user asks for Chinese metadata).
+Generate the cover via one of two routes (always provide a concise `alt` description of the concrete mechanism depicted):
+- **Deterministic Vector Route (Preferred for zero-typo covers or code-only agents)**: Run `scripts/render_cover_16x9.py` (Headless Chromium 2× DPR, zero third-party Python deps) with `--preset 16x9` (`1344×756` / `2688×1512`), `github-og` (`1280×640`), or `readme-banner` (`1200×300`), pairing left editorial typography with `--diagram-svg <path>`, `--art <modular-stack|signal-routing|diagnostic-prism|path>` (wordless Editorial plate blended via `multiply` + radial feather), or `--spec-json` (`cards` / `stats`).
+- **Generative Route (Optional)**: When bespoke illustration is required, assemble the prompt blueprint in [references/design-tokens.md](references/design-tokens.md) and call the available image-generation tool.
 
 ## Step 2B: Technical Diagram Workflow (Inline SVG / Mermaid)
 
-Read [references/design-tokens.md](references/design-tokens.md) for the complete `--diag-*` Light/Dark token table and [references/svg-patterns.md](references/svg-patterns.md) for copy-ready card, swimlane, arrow, and pill-mask snippets. Start from [assets/diagram-template.svg](assets/diagram-template.svg).
+Read [references/design-tokens.md](references/design-tokens.md) for the complete `--diag-*` Light/Dark token table and [references/svg-patterns.md](references/svg-patterns.md) for copy-ready card, swimlane, arrow, and pill-mask snippets. **Pick the closest golden master below before starting from scratch** (or use [assets/diagram-template.svg](assets/diagram-template.svg) for bespoke layouts):
+
+| Diagram Type | Golden Master | Primary Pattern |
+| :--- | :--- | :--- |
+| Multi-stage pipeline & fan-out | [examples/sample-pipeline.svg](examples/sample-pipeline.svg) | 3 dashed swimlanes + code well + `1→3` orthogonal fan-out |
+| Layered system architecture | [examples/layered-architecture.svg](examples/layered-architecture.svg) | 4 horizontal tiers + single Botanical Sage core layer |
+| Two-phase / RPC sequence | [examples/two-phase-sequence.svg](examples/two-phase-sequence.svg) | Lifelines + numbered phase bands + sync/async return arrows |
+| State machine / lifecycle | [examples/state-machine.svg](examples/state-machine.svg) | Directed state graph + guard-fail return lane |
+| Before/After or A/B comparison | [examples/twin-column-comparison.svg](examples/twin-column-comparison.svg) | Symmetric twin columns + contrast pills |
+| Latency / waterfall breakdown | [examples/latency-breakdown.svg](examples/latency-breakdown.svg) | Horizontal span bars + bottleneck focal highlight |
 
 ### Editorial Paper SVG Signature (7 Required Patterns)
 
@@ -87,7 +98,7 @@ python3 scripts/render_preview.py path/to/diagram.svg \
   --png-dir /tmp/diagram-qa
 ```
 
-Visually inspect the rendered **Light** and **Dark** PNGs directly to confirm:
+Visually inspect the rendered **Light** and **Dark** PNGs (using `read_file` on the PNG files) to confirm:
 - Zero text/box overlap and zero clipped text near card edges.
 - Zero swimlane backgrounds occluding bridging nodes or arrows.
 - Clear contrast and identical visual hierarchy in both Light (`hsl(42 18% 97.5%)`) and Dark (`hsl(30 6% 7.5%)`) themes.
@@ -95,7 +106,7 @@ Visually inspect the rendered **Light** and **Dark** PNGs directly to confirm:
 - Accurate technical symbols, arrows, and terminology.
 
 ### For Article Covers
-Visually inspect the generated 16:9 image directly to confirm:
+Visually inspect the generated 16:9 image directly (`read_file`) to confirm:
 - Zero spelling errors, mangled code tokens, or broken arrows.
 - Warm `#F7F5F0` dot-grid canvas with crisp editorial serif title, elevated warm-linen cards, and restrained Botanical Sage focal contrast.
 - Legible hierarchy even at `256×144` thumbnail scale.
@@ -113,6 +124,8 @@ Visually inspect the generated 16:9 image directly to confirm:
 - [references/sanity-cms.md](references/sanity-cms.md) — Sanity Portable Text schema, sanitizer contract, asset hygiene, and `/md` export checks.
 - [assets/editorial-paper-tokens.css](assets/editorial-paper-tokens.css) — Drop-in Light/Dark CSS tokens and `.diag-*` typography/shadow classes.
 - [assets/diagram-template.svg](assets/diagram-template.svg) — Canonical Editorial Paper SVG starter template.
+- `assets/artwork/` — 3 wordless Editorial plates (`modular-stack.jpg`, `signal-routing.jpg`, `diagnostic-prism.jpg`) for `render_cover_16x9.py --art`.
+- `scripts/render_cover_16x9.py` — Deterministic 2× DPR cover renderer (`16x9` / `github-og` / `readme-banner`) supporting `--diagram-svg`, `--art`, and `--spec-json`.
 - `scripts/validate_svg.py` — Deterministic SVG linter enforcing XML, security, token, font, and marker rules.
 - `scripts/render_preview.py` — Dual-theme HTML previewer, standalone CSS-var resolver, and headless PNG renderer for visual QA.
-- `examples/sample-pipeline.svg` — Verified reference diagram demonstrating every Editorial Paper signature pattern.
+- `examples/` — 6 verified golden SVG masters (`sample-pipeline.svg`, `layered-architecture.svg`, `two-phase-sequence.svg`, `state-machine.svg`, `twin-column-comparison.svg`, `latency-breakdown.svg`).

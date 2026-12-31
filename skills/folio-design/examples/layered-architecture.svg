@@ -1,0 +1,134 @@
+<svg viewBox="0 0 960 492" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Four-layer decoupled architecture with thin entry shells, single Botanical Sage core orchestrator, shared kits, and four runtime foundation cards">
+  <defs>
+    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="var(--diag-dot)" />
+    </pattern>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1.2 1.8 L 8.4 5 L 1.2 8.2" fill="none" stroke="var(--diag-edge)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="arr-strong" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1.2 1.8 L 8.4 5 L 1.2 8.2" fill="none" stroke="var(--diag-edge-strong)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="arr-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1.2 1.8 L 8.4 5 L 1.2 8.2" fill="none" stroke="var(--diag-edge-muted)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+  </defs>
+
+  <!-- 0. Dot-grid backdrop -->
+  <rect x="0" y="0" width="960" height="492" rx="10" fill="url(#dots)" />
+
+  <!-- 1. Layer bands (unified dashed-band grammar across L4 to L1) -->
+  <g>
+    <rect x="24" y="20" width="912" height="82" rx="12" fill="var(--diag-band)" stroke="var(--diag-band-border)" stroke-width="1.2" stroke-dasharray="5 4" />
+    <text x="40" y="42" class="diag-mono" font-size="12" font-weight="600" fill="var(--diag-muted)">L4 · THIN ENTRY SHELLS</text>
+
+    <rect x="24" y="136" width="912" height="106" rx="12" fill="var(--diag-band)" stroke="var(--diag-band-border)" stroke-width="1.2" stroke-dasharray="5 4" />
+    <text x="40" y="158" class="diag-mono" font-size="12" font-weight="600" fill="var(--diag-muted)">L3 · UNIFIED ORCHESTRATION CORE</text>
+
+    <rect x="24" y="276" width="912" height="82" rx="12" fill="var(--diag-band)" stroke="var(--diag-band-border)" stroke-width="1.2" stroke-dasharray="5 4" />
+    <text x="40" y="298" class="diag-mono" font-size="12" font-weight="600" fill="var(--diag-muted)">L2 · SHARED DOMAIN &amp; UI KITS</text>
+
+    <rect x="24" y="390" width="912" height="82" rx="12" fill="var(--diag-band)" stroke="var(--diag-band-border)" stroke-width="1.2" stroke-dasharray="5 4" />
+    <text x="40" y="412" class="diag-mono" font-size="12" font-weight="600" fill="var(--diag-muted)">L1 · RUNTIME &amp; TRANSPORT FOUNDATION</text>
+  </g>
+
+  <!-- 2. Vertical contract connectors -->
+  <g>
+    <path d="M 184 92 L 184 114 Q 184 120 190 120 L 348 120 Q 354 120 354 126 L 354 166" fill="none" stroke="var(--diag-edge-strong)" stroke-width="1.65" marker-end="url(#arr-strong)" />
+    <path d="M 480 92 L 480 166" fill="none" stroke="var(--diag-edge-strong)" stroke-width="1.65" marker-end="url(#arr-strong)" />
+    <path d="M 776 92 L 776 114 Q 776 120 770 120 L 606 120 Q 600 120 600 126 L 600 166" fill="none" stroke="var(--diag-edge)" stroke-width="1.5" marker-end="url(#arr)" />
+
+    <path d="M 300 228 L 300 252 Q 300 258 294 258 L 184 258 Q 178 258 178 264 L 178 306" fill="none" stroke="var(--diag-edge)" stroke-width="1.5" marker-end="url(#arr)" />
+    <path d="M 480 228 L 480 306" fill="none" stroke="var(--diag-edge-strong)" stroke-width="1.65" marker-end="url(#arr-strong)" />
+    <path d="M 660 228 L 660 252 Q 660 258 666 258 L 776 258 Q 782 258 782 264 L 782 306" fill="none" stroke="var(--diag-edge)" stroke-width="1.5" marker-end="url(#arr)" />
+
+    <!-- L2 -> L1 bridge connectors -->
+    <path d="M 182 348 L 182 368 Q 182 374 176 374 L 152 374 Q 146 374 146 380 L 146 420" fill="none" stroke="var(--diag-edge)" stroke-width="1.45" marker-end="url(#arr)" />
+    <path d="M 480 348 L 480 368 Q 480 374 474 374 L 376 374 Q 370 374 370 380 L 370 420" fill="none" stroke="var(--diag-edge)" stroke-width="1.45" marker-end="url(#arr)" />
+    <path d="M 480 348 L 480 368 Q 480 374 486 374 L 584 374 Q 590 374 590 380 L 590 420" fill="none" stroke="var(--diag-edge)" stroke-width="1.45" marker-end="url(#arr)" />
+    <path d="M 778 348 L 778 368 Q 778 374 784 374 L 808 374 Q 814 374 814 380 L 814 420" fill="none" stroke="var(--diag-edge)" stroke-width="1.45" marker-end="url(#arr)" />
+  </g>
+
+  <!-- 3. Cards -->
+  <!-- L4 Entry Cards -->
+  <g class="diag-card">
+    <rect x="44" y="50" width="276" height="42" rx="10" fill="var(--diag-node-bg)" stroke="var(--diag-node-stroke)" stroke-width="1.25" />
+    <text x="60" y="76" class="diag-sans" font-size="13" font-weight="600" fill="var(--diag-node-fg)">Embedded Host Widget</text>
+    <rect x="242" y="60" width="64" height="22" rx="6" fill="var(--diag-blue-bg)" stroke="var(--diag-blue-stroke)" stroke-width="1" />
+    <text x="274" y="75" text-anchor="middle" class="diag-mono" font-size="12" font-weight="600" fill="var(--diag-blue-fg)">SHELL</text>
+  </g>
+  <g class="diag-card">
+    <rect x="342" y="50" width="276" height="42" rx="10" fill="var(--diag-node-bg)" stroke="var(--diag-node-stroke)" stroke-width="1.25" />
+    <text x="358" y="76" class="diag-sans" font-size="13" font-weight="600" fill="var(--diag-node-fg)">Standalone Web Surface</text>
+    <rect x="540" y="60" width="64" height="22" rx="6" fill="var(--diag-blue-bg)" stroke="var(--diag-blue-stroke)" stroke-width="1" />
+    <text x="572" y="75" text-anchor="middle" class="diag-mono" font-size="12" font-weight="600" fill="var(--diag-blue-fg)">SHELL</text>
+  </g>
+  <g class="diag-card">
+    <rect x="640" y="50" width="276" height="42" rx="10" fill="var(--diag-node-bg)" stroke="var(--diag-node-stroke)" stroke-width="1.25" />
+    <text x="656" y="76" class="diag-sans" font-size="13" font-weight="600" fill="var(--diag-node-fg)">Headless CLI / Worker</text>
+    <rect x="838" y="60" width="64" height="22" rx="6" fill="var(--diag-sub-bg)" stroke="var(--diag-sub-stroke)" stroke-width="1" />
+    <text x="870" y="75" text-anchor="middle" class="diag-mono" font-size="12" font-weight="600" fill="var(--diag-sub-fg)">CLI</text>
+  </g>
+
+  <!-- L3 Single Primary Focal Card (Botanical Sage) -->
+  <g class="diag-card">
+    <rect x="44" y="168" width="872" height="62" rx="12" fill="var(--diag-focus-bg, var(--diag-green-bg))" stroke="var(--diag-focus-stroke)" stroke-width="1.8" />
+    <rect x="62" y="187" width="118" height="24" rx="6" fill="var(--diag-green-bg)" stroke="var(--diag-green-stroke)" stroke-width="1" />
+    <text x="121" y="203" text-anchor="middle" class="diag-mono" font-size="12" font-weight="600" fill="var(--diag-green-fg)">SINGLE CORE</text>
+    <text x="198" y="196" class="diag-sans" font-size="14" font-weight="600" fill="var(--diag-node-fg)">Session &amp; Workflow Orchestrator</text>
+    <text x="198" y="216" class="diag-mono" font-size="12" fill="var(--diag-muted)">Lifecycle / Idempotency / Reconcile</text>
+    <rect x="606" y="180" width="292" height="38" rx="8" fill="var(--diag-code-bg, var(--diag-sub-bg))" stroke="var(--diag-code-stroke, var(--diag-sub-stroke))" stroke-width="1" />
+    <text x="752" y="203" text-anchor="middle" class="diag-mono" font-size="12" fill="var(--diag-code-fg, var(--diag-sub-fg))">prepare() -&gt; commit() -&gt; settle()</text>
+  </g>
+
+  <!-- L2 Shared Domain Cards -->
+  <g class="diag-card">
+    <rect x="44" y="308" width="276" height="40" rx="10" fill="var(--diag-node-bg)" stroke="var(--diag-node-stroke)" stroke-width="1.25" />
+    <text x="182" y="333" text-anchor="middle" class="diag-sans" font-size="13" font-weight="600" fill="var(--diag-node-fg)">Atomic UI &amp; Form Primitives</text>
+  </g>
+  <g class="diag-card">
+    <rect x="342" y="308" width="276" height="40" rx="10" fill="var(--diag-node-bg)" stroke="var(--diag-node-stroke)" stroke-width="1.25" />
+    <text x="480" y="333" text-anchor="middle" class="diag-sans" font-size="13" font-weight="600" fill="var(--diag-node-fg)">i18n Mapper &amp; Design Tokens</text>
+  </g>
+  <g class="diag-card">
+    <rect x="640" y="308" width="276" height="40" rx="10" fill="var(--diag-node-bg)" stroke="var(--diag-node-stroke)" stroke-width="1.25" />
+    <text x="778" y="333" text-anchor="middle" class="diag-sans" font-size="13" font-weight="600" fill="var(--diag-node-fg)">Error Taxonomy &amp; Telemetry SDK</text>
+  </g>
+
+  <!-- L1 Runtime Foundation Cards (4 uniform recessed sub-cards) -->
+  <g>
+    <rect x="44" y="422" width="204" height="38" rx="9" fill="var(--diag-sub-bg)" stroke="var(--diag-sub-stroke)" stroke-width="1.15" />
+    <text x="146" y="446" text-anchor="middle" class="diag-mono" font-size="12" fill="var(--diag-sub-fg)">Cross-Platform Engine</text>
+
+    <rect x="268" y="422" width="204" height="38" rx="9" fill="var(--diag-sub-bg)" stroke="var(--diag-sub-stroke)" stroke-width="1.15" />
+    <text x="370" y="446" text-anchor="middle" class="diag-mono" font-size="12" fill="var(--diag-sub-fg)">Versioned Native Bridge</text>
+
+    <rect x="488" y="422" width="204" height="38" rx="9" fill="var(--diag-sub-bg)" stroke="var(--diag-sub-stroke)" stroke-width="1.15" />
+    <text x="590" y="446" text-anchor="middle" class="diag-mono" font-size="12" fill="var(--diag-sub-fg)">Offline Bundle Cache</text>
+
+    <rect x="712" y="422" width="204" height="38" rx="9" fill="var(--diag-sub-bg)" stroke="var(--diag-sub-stroke)" stroke-width="1.15" />
+    <text x="814" y="446" text-anchor="middle" class="diag-mono" font-size="12" fill="var(--diag-sub-fg)">Protocol Adapter</text>
+  </g>
+
+  <!-- 4. Dot origins & corridor pill labels -->
+  <g>
+    <circle cx="184" cy="92" r="3.2" fill="var(--diag-edge-strong)" />
+    <circle cx="480" cy="92" r="3.2" fill="var(--diag-edge-strong)" />
+    <circle cx="776" cy="92" r="3.0" fill="var(--diag-edge)" />
+    <circle cx="300" cy="228" r="3.0" fill="var(--diag-edge)" />
+    <circle cx="480" cy="228" r="3.2" fill="var(--diag-edge-strong)" />
+    <circle cx="660" cy="228" r="3.0" fill="var(--diag-edge)" />
+    <circle cx="182" cy="348" r="2.8" fill="var(--diag-edge)" />
+    <circle cx="480" cy="348" r="2.8" fill="var(--diag-edge)" />
+    <circle cx="778" cy="348" r="2.8" fill="var(--diag-edge)" />
+
+    <rect x="408" y="109" width="144" height="22" rx="5" fill="var(--diag-label-bg)" />
+    <text x="480" y="124" text-anchor="middle" class="diag-mono" font-size="12" fill="var(--diag-label-fg)">minimal contract</text>
+
+    <rect x="408" y="247" width="144" height="22" rx="5" fill="var(--diag-label-bg)" />
+    <text x="480" y="262" text-anchor="middle" class="diag-mono" font-size="12" fill="var(--diag-label-fg)">shared packages</text>
+
+    <rect x="414" y="363" width="132" height="22" rx="5" fill="var(--diag-label-bg)" />
+    <text x="480" y="378" text-anchor="middle" class="diag-mono" font-size="12" fill="var(--diag-label-fg)">runtime bridge</text>
+  </g>
+</svg>
