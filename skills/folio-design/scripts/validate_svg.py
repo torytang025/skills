@@ -96,6 +96,33 @@ HEX_COLOR_RE = re.compile(r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0
 FUNC_COLOR_RE = re.compile(r"^(?:rgb|rgba|hsl|hsla)\s*\(", re.IGNORECASE)
 NUM_RE = re.compile(r"^\s*([+-]?(?:\d+\.?\d*|\.\d+))")
 COMMENT_RE = re.compile(r"<!--(.*?)-->", re.DOTALL)
+CJK_CHAR_RE = re.compile(r"[\u4e00-\u9fff]")
+FOUR_CHAR_PARALLEL_RE = re.compile(
+    r"(?<![\u4e00-\u9fff])"
+    r"([\u4e00-\u9fff]{4}(?:\s*[、/]\s*[\u4e00-\u9fff]{4})+(?:\s*[、/与和及]\s*[\u4e00-\u9fff]{4}))"
+    r"(?![\u4e00-\u9fff])"
+)
+COINED_CJK_JARGON = (
+    "实跑验真",
+    "实跑挑刺",
+    "异构实跑",
+    "对抗验真",
+    "固坑规范",
+    "结构固坑",
+    "写审同源",
+    "终审收口",
+    "物理确定性",
+    "核心收效",
+    "零污染镜像",
+    "工作态切换",
+    "资产工厂",
+    "约束传播",
+    "异构复核",
+    "自进化",
+    "全链路赋能",
+    "全方位赋能",
+    "端到端闭环",
+)
 
 
 def local_tag(tag: str) -> str:
@@ -275,8 +302,20 @@ def validate_svg_file(
                         'Marker <path> omits fill="none" (defaults to filled black); set fill="none" for open-chevron arrowheads.'
                     )
 
-        # Font-size floor & dark-hero contrast tracking
+        # Font-size floor, dark-hero contrast tracking & CJK plain-copy check
         if tag in ("text", "tspan"):
+            if tag == "text" and not in_defs:
+                txt = re.sub(r"\s+", " ", "".join(elem.itertext())).strip()
+                if txt and CJK_CHAR_RE.search(txt):
+                    for term in COINED_CJK_JARGON:
+                        if term in txt:
+                            warnings.append(
+                                f"Coined CJK shorthand '{term}' in <text> ('{txt[:28]}'); use plain engineering wording instead of opaque abbreviations."
+                            )
+                    for m in FOUR_CHAR_PARALLEL_RE.finditer(txt):
+                        warnings.append(
+                            f"Forced 4-character CJK parallel list '{m.group(1)}' in <text>; prefer plain wording over forced symmetry."
+                        )
             if "var(--diag-muted)" in elem.attrib.get("fill", ""):
                 tx = parse_float(elem.attrib.get("x"))
                 ty = parse_float(elem.attrib.get("y"))

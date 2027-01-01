@@ -7,7 +7,7 @@ description: >-
   Sage step rail, freeze-tail, privacy blurs). Use for "杂志风视频", "Folio 剪辑", "宣传视频包装",
   "功能介绍视频", "功能演示视频", "带步骤说明的演示视频". Not for raw device capture or static covers/SVGs (use folio-design).
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
 ---
 
 # Folio Video Studio
@@ -17,7 +17,7 @@ Turn any raw screen recording (`mobile`, `Web`, `IDE`, or `terminal`) into a cal
 - **Pure visual container, never a copywriting straitjacket**:
   - Do **not** prescribe tone, voice, language, or marketing formulas—match whatever style the user or calling model wants.
   - Every copy slot (`intro`, `outro`, `eyebrow`, `subtitle`, `desc`, `pill`, `log_lines`, `callout`) is **optional** and collapses cleanly into warm archival paper whitespace when omitted.
-  - **Audience information discipline**: let the video show *what happened*; use text only for brief orientation (short chapter signpost) or *invisible context* (why it matters, what rule/API fired, what changed). Never narrate obvious clicks or pad empty slots with filler.
+  - **Audience information discipline**: let the video show *what happened*; use text only for brief orientation (short chapter signpost) or *invisible context* (why it matters, what rule/API fired, what changed), and use plain spoken engineering wording—never coined shorthand or forced 4-character slogans. Never narrate obvious clicks or pad empty slots with filler.
 - **Separation of concerns**: raw device/screen capture stays with your platform recorder; static covers and SVGs stay in `folio-design`.
 - **Zero third-party Python deps**: requires `python3` (3.9+), local headless Chrome/Chromium, and `ffmpeg`/`ffprobe` (`>= 4.4`, with `xfade` and `tpad`).
 

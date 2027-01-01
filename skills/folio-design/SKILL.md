@@ -7,7 +7,7 @@ description: >-
   ("封面图", "文章封面", "技术配图", "流程图", "架构图", "杂志编辑风", "Folio", "Editorial Paper",
   "双主题 SVG", "博客插图"). Not for raw UI/IDE screenshots or photography.
 metadata:
-  version: "1.2.0"
+  version: "1.2.1"
 ---
 
 # Folio Design
@@ -77,6 +77,7 @@ Read [references/design-tokens.md](references/design-tokens.md) for the complete
 - **No disallowed tags or attributes**: Never include `<script>`, `<foreignObject>`, `<iframe>`, `<object>`, `<embed>`, `<link>`, `<style>`, `on*` handlers, or `javascript:` URIs.
 - **Short local IDs**: Use simple IDs (`dots`, `arr`, `arr-strong`); host renderers scope IDs per diagram block automatically.
 - **Strict XML hygiene**: Never write `--` inside XML comments (`<!-- step A to B -->`, not `<!-- step A -- B -->`); always escape `&amp;`, `&lt;`, `&gt;` in text nodes.
+- **Plain engineering wording over forced symmetry**: Never compress ideas into opaque shorthand or coined 4-character slogans just to fit card widths.
 
 ### Mermaid Fallback Rules
 
@@ -98,7 +99,7 @@ python3 scripts/render_preview.py path/to/diagram.svg \
   --png-dir /tmp/diagram-qa
 ```
 
-Visually inspect the rendered **Light** and **Dark** PNGs (using `read_file` on the PNG files) to confirm:
+Visually inspect the rendered **Light** and **Dark** PNGs directly to confirm:
 - Zero text/box overlap and zero clipped text near card edges.
 - Zero swimlane backgrounds occluding bridging nodes or arrows.
 - Clear contrast and identical visual hierarchy in both Light (`hsl(42 18% 97.5%)`) and Dark (`hsl(30 6% 7.5%)`) themes.
@@ -106,7 +107,7 @@ Visually inspect the rendered **Light** and **Dark** PNGs (using `read_file` on 
 - Accurate technical symbols, arrows, and terminology.
 
 ### For Article Covers
-Visually inspect the generated 16:9 image directly (`read_file`) to confirm:
+Visually inspect the generated 16:9 image directly to confirm:
 - Zero spelling errors, mangled code tokens, or broken arrows.
 - Warm `#F7F5F0` dot-grid canvas with crisp editorial serif title, elevated warm-linen cards, and restrained Botanical Sage focal contrast.
 - Legible hierarchy even at `256×144` thumbnail scale.

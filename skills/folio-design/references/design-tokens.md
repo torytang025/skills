@@ -78,7 +78,7 @@ For zero-typo covers (or code-only environments without an image generator), ren
 
 ### Image-Generation Prompt Blueprint
 
-Assemble prompts using this concrete structure before calling `image-generator` or any image model:
+Assemble prompts using this concrete structure before calling any image-generation tool or model:
 
 ```text
 Editorial magazine technical illustration in warm minimalist Editorial Paper (Botanical Sage & Warm Linen) style, full-bleed 16:9 aspect ratio (1344x756), zero outer frame or border.
